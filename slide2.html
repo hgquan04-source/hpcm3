@@ -1,0 +1,3470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luận Án TMĐT Du Lịch - Nhóm 4</title>
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN LIGHT MODE --- */
+        :root {
+            --bg-body: #f5f5f7; /* Xám nhạt Apple */
+            --bg-slide: #ffffff;
+            --text-primary: #1d1d1f; /* Đen than */
+            --text-secondary: #86868b; /* Xám trung tính */
+            --accent-blue: #0071e3;
+            --accent-orange: #ff6e30;
+            --accent-purple: #af52de;
+            --shadow-soft: 0 10px 40px rgba(0,0,0,0.08);
+            --shadow-card: 0 4px 12px rgba(0,0,0,0.05);
+            --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            
+            /* Kích thước chữ lớn dễ đọc */
+            --h1-size: 64px;
+            --h2-size: 42px;
+            --p-size: 28px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- KHUNG SLIDE --- */
+        #presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            perspective: 2000px; /* Tạo chiều sâu 3D */
+        }
+
+        .slide {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 90%; 
+            height: 90%;
+            max-width: 1600px; /* Giới hạn chiều rộng để dễ đọc trên màn to */
+            background: var(--bg-slide);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+            overflow: auto;
+        }
+
+        /* Fullscreen mode */
+        body.fullscreen-active .slide {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            max-width: 100%;
+            top: 0;
+            left: 0;
+            transform: scale(1);
+            border-radius: 0;
+            padding: 60px 100px;
+        }
+
+        body.fullscreen-active {
+            background: #ffffff;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+            z-index: 10;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: var(--h1-size);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: var(--h2-size);
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+        }
+
+        p, li {
+            font-size: var(--p-size);
+            line-height: 1.6;
+            color: #424245; /* Màu chữ nội dung đậm hơn chút cho dễ đọc */
+            margin-bottom: 20px;
+        }
+
+        strong { color: var(--text-primary); font-weight: 700; }
+
+        ul { list-style: none; padding-left: 10px; }
+        li::before {
+            content: "•"; color: var(--accent-blue);
+            font-weight: bold; display: inline-block; 
+            width: 1em; margin-left: -1em;
+        }
+
+        /* --- COMPONENTS --- */
+        /* Thẻ thành viên */
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .member-card {
+            background: #fbfbfd;
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        
+        .member-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        .member-avatar {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, #e0e0e0, #ffffff);
+            border-radius: 50%;
+            margin: 0 auto 20px auto;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: bold; color: var(--accent-blue);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .member-name { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+        .member-role { font-size: 18px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Hộp trích dẫn & Thông tin */
+        .info-box {
+            background: #f5f5f7;
+            border-left: 6px solid var(--accent-blue);
+            padding: 30px 40px;
+            border-radius: 0 16px 16px 0;
+            margin: 30px 0;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+
+        /* Trang trí nền (Background Blobs) */
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.5;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #e0f0ff; top: -100px; right: -100px; }
+        .blob-2 { width: 400px; height: 400px; background: #f0e0ff; bottom: -50px; left: -50px; }
+
+        /* --- ĐIỀU HƯỚNG --- */
+        .controls {
+            position: fixed; bottom: 30px; right: 40px;
+            display: flex; gap: 15px; align-items: center; z-index: 100;
+        }
+        
+        .slide-number {
+            font-size: 18px; font-weight: 600; color: var(--text-secondary);
+            background: white; padding: 10px 20px; border-radius: 30px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .btn-control {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent-blue);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-control:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.3);
+        }
+
+        .btn-control:active {
+            transform: scale(0.95);
+        }
+
+        /* Hiệu ứng xuất hiện */
+        .anim { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+        .slide.active .anim { opacity: 1; transform: translateY(0); }
+        .slide.active .anim:nth-child(1) { transition-delay: 0.1s; }
+        .slide.active .anim:nth-child(2) { transition-delay: 0.2s; }
+        .slide.active .anim:nth-child(3) { transition-delay: 0.3s; }
+        .slide.active .anim:nth-child(4) { transition-delay: 0.4s; }
+
+    </style>
+</head>
+<body>
+
+    <div id="presentation-container">
+        <div class="slide active">
+            <div class="decoration blob-1"></div>
+            <div class="decoration blob-2"></div>
+            <div style="text-align: center;">
+                <p class="anim" style="font-size: 24px; text-transform: uppercase; letter-spacing: 4px; color: var(--accent-blue); margin-bottom: 20px;">BÁO CÁO NGHIÊN CỨU</p>
+                <h1 class="anim" style="font-size: 80px; margin-bottom: 40px;">Thương Mại Điện Tử Trong<br>Ngành Du Lịch & Lữ Hành</h1>
+                <p class="anim" style="font-size: 36px; color: var(--text-secondary);">Khu vực Châu Phi Cận Sahara</p>
+                
+                <div class="anim" style="margin-top: 60px; display: inline-block; padding: 15px 40px; background: #1d1d1f; color: white; border-radius: 50px; font-size: 24px; font-weight: 600;">
+                    Nhóm 4 Thuyết Trình
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2 class="anim">Thành viên thực hiện</h2>
+            <h1 class="anim">Đội ngũ Nhóm 4</h1>
+            
+            <div class="member-grid anim">
+                <div class="member-card">
+                    <div class="member-avatar">Q</div>
+                    <div class="member-name">Trần Hoàng<br>Quân</div>
+                    <div class="member-role">Thành viên</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar">T</div>
+                    <div class="member-name">Huỳnh Hữu<br>Trọng</div>
+                    <div class="member-role">Thành viên</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar" style="color: var(--accent-purple);">N</div>
+                    <div class="member-name">Lê Hoàng<br>Yến Nhi</div>
+                    <div class="member-role">Thành viên</div>
+                </div>
+                <div class="member-card">
+                    <div class="member-avatar" style="color: var(--accent-orange);">Q</div>
+                    <div class="member-name">Nguyễn Vũ<br>Thục Quyên</div>
+                    <div class="member-role">Thành viên</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">01</p>
+                    <h2 style="margin-top: -80px;">PHẦN MỞ ĐẦU</h2>
+                    <h1 style="font-size: 90px; color: var(--text-primary);">Chương 1:<br>Giới Thiệu</h1>
+                </div>
+                <div class="anim info-box">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>Bối cảnh ngành du lịch Châu Phi.</li>
+                        <li>Nghịch lý giữa Tiềm năng và Thực tế.</li>
+                        <li>Vai trò "cứu cánh" của Thương mại điện tử.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.1 Giới thiệu tổng quan</h2>
+            <h1 class="anim">Ngành công nghiệp lớn nhất thế giới</h1>
+            <div class="anim">
+                <p>Du lịch và Lữ hành đóng vai trò then chốt trong nền kinh tế toàn cầu:</p>
+                <div class="grid-2">
+                    <div style="background: #f9f9fa; padding: 30px; border-radius: 16px;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Kinh tế</strong>
+                        <p style="margin-top: 10px;">Là nguồn tăng trưởng và đa dạng hóa kinh tế cho các quốc gia đang phát triển.</p>
+                    </div>
+                    <div style="background: #f9f9fa; padding: 30px; border-radius: 16px;">
+                        <strong style="font-size: 24px; color: var(--accent-orange);">Việc làm</strong>
+                        <p style="margin-top: 10px;">Tạo ra hàng triệu việc làm trực tiếp và gián tiếp trên khắp các lĩnh vực.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 30px;"><em>(Christie và Crompton, 2001)</em></p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.1 Sự bùng nổ của Internet</h2>
+            <div class="anim">
+                <h1>Tăng trưởng theo cấp số nhân</h1>
+                <p>Sự ra đời của Internet đã thay đổi hoàn toàn cuộc chơi:</p>
+                <ul style="font-size: 32px; line-height: 1.8;">
+                    <li>🌐 <strong>Kết nối toàn cầu:</strong> Tiếp cận khách hàng quốc tế 24/7.</li>
+                    <li>💰 <strong>Chi phí thấp:</strong> Thay thế các kênh quảng bá truyền thống đắt đỏ.</li>
+                    <li>🚀 <strong>Cơ hội mới:</strong> Mở rộng cơ sở khách hàng theo cấp số nhân.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.1 Vấn đề đặt ra</h2>
+            <div class="grid-2">
+                <div class="anim">
+                    <h1>Cơ hội hay Thách thức?</h1>
+                    <p>Thế giới đang bước vào kỷ nguyên kinh tế Internet.</p>
+                    <p>Tuy nhiên, Châu Phi đối mặt với câu hỏi lớn:</p>
+                    <div class="info-box" style="border-left-color: var(--accent-orange);">
+                        "Liệu các nước đang phát triển có thể vượt qua sự yếu kém về hạ tầng để bắt kịp xu hướng này?"
+                    </div>
+                </div>
+                <div class="anim" style="display: flex; justify-content: center;">
+                    <div style="width: 300px; height: 300px; background: white; border-radius: 50%; box-shadow: 0 20px 60px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; position: relative;">
+                        <div style="font-size: 100px;">🌍</div>
+                        <div style="position: absolute; width: 400px; height: 2px; background: #ddd; transform: rotate(-45deg);"></div>
+                        <div style="position: absolute; bottom: 20px; font-weight: bold; color: var(--text-secondary);">DIGITAL DIVIDE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.2 Tầm quan trọng của Du lịch</h2>
+            <div class="anim">
+                <h1>Đỉnh cao kinh tế ("The Pinnacle")</h1>
+                <p>Tại Châu Phi Cận Sahara, Du lịch đang thay thế các ngành truyền thống:</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div style="opacity: 0.5;">
+                        <h3>Nông nghiệp 📉</h3>
+                        <p>Suy giảm do hạn hán, biến đổi khí hậu.</p>
+                    </div>
+                    <div style="opacity: 0.5;">
+                        <h3>Khai khoáng 📉</h3>
+                        <p>Bấp bênh do giá cả thế giới biến động.</p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-top: 20px; background: #e8f2ff; border-left-color: var(--accent-blue);">
+                    <strong>Du lịch:</strong> Nguồn thu ngoại tệ ổn định và bền vững nhất hiện nay.
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.2 Nghịch lý Châu Phi</h2>
+            <div class="anim">
+                <h1>Giàu tài nguyên - Nghèo thị phần</h1>
+                <div class="grid-2">
+                    <div>
+                        <p>Châu Phi sở hữu những tài nguyên độc nhất vô nhị:</p>
+                        <ul>
+                            <li>Động vật hoang dã (Big Five).</li>
+                            <li>Cảnh quan thiên nhiên kỳ vĩ.</li>
+                            <li>Văn hóa bản địa đa dạng.</li>
+                        </ul>
+                    </div>
+                    <div style="text-align: center; background: #fff; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                        <p style="font-size: 20px; color: #888; text-transform: uppercase;">Thị phần khách quốc tế (2005)</p>
+                        <div style="font-size: 120px; font-weight: 800; color: var(--accent-orange); line-height: 1;">2.7%</div>
+                        <p style="margin-top: 10px;">(Quá thấp so với tiềm năng)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.2 Tại sao thị phần lại thấp?</h2>
+            <h1 class="anim">4 Rào cản Cấu trúc</h1>
+            <div class="anim grid-2" style="margin-top: 30px;">
+                <div class="info-box">
+                    <strong>1. Vị thế yếu:</strong>
+                    <p style="margin-top: 10px; font-size: 24px;">Phụ thuộc hoàn toàn vào các nhà điều hành tour quốc tế lớn tại Âu/Mỹ.</p>
+                </div>
+                <div class="info-box" style="border-left-color: var(--accent-purple);">
+                    <strong>2. Khoảng cách:</strong>
+                    <p style="margin-top: 10px; font-size: 24px;">Vị trí địa lý xa xôi dẫn đến chi phí vận chuyển cao.</p>
+                </div>
+            </div>
+            <div class="anim grid-2">
+                <div class="info-box" style="border-left-color: var(--accent-orange);">
+                    <strong>3. Hàng không:</strong>
+                    <p style="margin-top: 10px; font-size: 24px;">Thiếu cạnh tranh, giá vé máy bay đắt đỏ.</p>
+                </div>
+                <div class="info-box" style="border-left-color: #333;">
+                    <strong>4. Hệ thống GDS:</strong>
+                    <p style="margin-top: 10px; font-size: 24px;">Sự thống trị của các hệ thống phân phối toàn cầu phương Tây.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.2 Giải pháp Chiến lược</h2>
+            <div class="anim" style="text-align: center;">
+                <h1 style="font-size: 70px;">Trở thành "Infomediaries"</h1>
+                <p style="font-size: 32px; color: var(--accent-blue);">(Trung gian thông tin)</p>
+                
+                <div style="margin-top: 50px; display: inline-block; text-align: left; max-width: 900px;">
+                    <p>TMĐT cho phép các tổ chức Châu Phi:</p>
+                    <ul>
+                        <li>✅ Loại bỏ trung gian tốn kém (Disintermediation).</li>
+                        <li>✅ Cung cấp thông tin chuyên sâu trực tiếp cho khách.</li>
+                        <li>✅ Xây dựng thương hiệu uy tín riêng.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.3 Mối quan hệ TMĐT & Du lịch</h2>
+            <div class="anim">
+                <h1>Ngành công nghiệp "Vô hình"</h1>
+                <p>Du lịch là ngành kinh doanh thâm dụng thông tin (Information-intensive).</p>
+                <div class="info-box">
+                    <strong style="font-size: 32px;">"Confidence Good" (Hàng hóa niềm tin)</strong>
+                    <p style="margin-top: 20px;">Khách hàng KHÔNG THỂ "thử" sản phẩm trước khi mua.</p>
+                    <p>➔ Chất lượng chỉ được biết sau khi tiêu dùng.</p>
+                    <p>➔ Niềm tin phụ thuộc hoàn toàn vào thông tin trên Website.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h2 class="anim">Tạm kết Phần 1</h2>
+                <h1 class="anim">Tiếp tục hành trình...</h1>
+                <p class="anim" style="margin-top: 30px;">Phần tiếp theo: Chuỗi giá trị số & Bối cảnh thực tế tại Châu Phi.</p>
+            </div>
+        </div>
+
+        </div>
+
+    <div class="controls">
+        <button class="btn-control" id="btnFullscreen" title="Toàn màn hình (F)">⛶</button>
+        <div class="slide-number"><span id="curr">1</span> / <span id="total">--</span></div>
+    </div>
+<div class="slide">
+            <h2>1.3 Tin học hóa Chuỗi giá trị</h2>
+            <div class="anim">
+                <h1>4 Chiến lược gia tăng giá trị</h1>
+                <p>Internet không chỉ là công cụ truyền thông, nó tái cấu trúc cách tạo ra giá trị:</p>
+                <div class="grid-2" style="gap: 40px; margin-top: 40px;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-blue);">
+                        <strong>1. Khai thác (Extraction)</strong>
+                        <p style="margin-top: 10px; font-size: 20px;">Tự động hóa quy trình để giảm chi phí vận hành.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-purple);">
+                        <strong>2. Nắm bắt (Capture)</strong>
+                        <p style="margin-top: 10px; font-size: 20px;">Thu thập dữ liệu khách hàng để hiểu rõ nhu cầu.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-orange);">
+                        <strong>3. Gia tăng (Addition)</strong>
+                        <p style="margin-top: 10px; font-size: 20px;">Kết hợp sản phẩm/dịch vụ bổ trợ mới.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid #333;">
+                        <strong>4. Tạo mới (Creation)</strong>
+                        <p style="margin-top: 10px; font-size: 20px;">Định nghĩa lại hoàn toàn mô hình dịch vụ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.3 Vai trò của eCRM</h2>
+            <div class="anim">
+                <div style="text-align: center;">
+                    <h1 style="font-size: 70px;">Giữ chân > Tìm kiếm</h1>
+                    <p>Quản trị quan hệ khách hàng điện tử (eCRM) là chìa khóa lợi nhuận.</p>
+                </div>
+                
+                <div style="margin-top: 60px; display: flex; align-items: center; justify-content: center; gap: 60px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 100px; font-weight: 800; color: var(--accent-blue);">+5%</div>
+                        <p style="font-weight: 600;">Tỷ lệ giữ chân khách</p>
+                    </div>
+                    <div style="font-size: 60px; color: #ccc;">➔</div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 100px; font-weight: 800; color: var(--accent-orange);">+95%</div>
+                        <p style="font-weight: 600;">Lợi nhuận gia tăng</p>
+                    </div>
+                </div>
+                
+                <div class="info-box" style="margin-top: 50px; text-align: center;">
+                    "Chi phí để có một khách hàng mới cao gấp 5-10 lần chi phí giữ chân khách hàng cũ."
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.4 TMĐT tại Châu Phi Cận Sahara</h2>
+            <div class="grid-2">
+                <div class="anim">
+                    <h1>Rào cản Hạ tầng</h1>
+                    <p>Tại thời điểm nghiên cứu, các chỉ số kỹ thuật ở mức báo động:</p>
+                    <ul>
+                        <li>📉 <strong>Điện thoại:</strong> Chỉ chiếm 2% tổng số thế giới.</li>
+                        <li>📉 <strong>Internet:</strong> Chưa đến 0.1% người dùng toàn cầu.</li>
+                        <li>💸 <strong>Chi phí:</strong> Truy cập Internet cực đắt (~$704/năm).</li>
+                    </ul>
+                </div>
+                <div class="anim" style="background: #fff; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                    <h3 style="color: var(--accent-purple); margin-bottom: 20px;">Rào cản Hệ thống khác</h3>
+                    <ul style="font-size: 24px;">
+                        <li style="margin-bottom: 15px;">❌ Thiếu khung pháp lý TMĐT.</li>
+                        <li style="margin-bottom: 15px;">❌ Thiếu nhân lực kỹ thuật (Human Capacity).</li>
+                        <li style="margin-bottom: 15px;">❌ Bất ổn chính trị & Tham nhũng.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.4 Phân khúc thị trường</h2>
+            <div class="anim">
+                <h1>Nội địa vs Quốc tế</h1>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="background: #fff; border-left-color: #999; margin: 0;">
+                        <strong style="font-size: 30px; color: #555;">Thị trường Nội địa</strong>
+                        <p style="margin-top: 20px;"><strong>Đánh giá: Hạn chế</strong></p>
+                        <ul>
+                            <li>Khả năng kết nối kém.</li>
+                            <li>Chi phí truy cập cao so với thu nhập.</li>
+                            <li>Thói quen dùng tiền mặt (Cash-based).</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="background: #f0f8ff; border-left-color: var(--accent-blue); margin: 0;">
+                        <strong style="font-size: 30px; color: var(--accent-blue);">Thị trường Quốc tế</strong>
+                        <p style="margin-top: 20px;"><strong>Đánh giá: Tiềm năng lớn</strong></p>
+                        <ul>
+                            <li>Xuất khẩu dịch vụ du lịch thành công.</li>
+                            <li>Không cần giao hàng vật lý (khắc phục điểm yếu logistics).</li>
+                            <li>Khách hàng Âu/Mỹ quen thuộc với TMĐT.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.4 Vai trò của SMEs</h2>
+            <div class="anim">
+                <div style="display: flex; align-items: center; gap: 30px; margin-bottom: 40px;">
+                    <div style="font-size: 60px;">🏢</div>
+                    <div>
+                        <h1>San bằng sân chơi</h1>
+                        <p style="font-size: 24px; color: var(--text-secondary); margin: 0;">(Leveling the Playing Field)</p>
+                    </div>
+                </div>
+                
+                <p>Doanh nghiệp Vừa và Nhỏ (SMEs) là xương sống của nền kinh tế Châu Phi.</p>
+                <div class="grid-2">
+                    <div>
+                        <p><strong>Cơ hội:</strong></p>
+                        <ul>
+                            <li>Cạnh tranh ngang hàng với các tập đoàn lớn trên Web.</li>
+                            <li>Tiếp cận thị trường ngách (Niche Markets).</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p><strong>Thách thức:</strong></p>
+                        <ul>
+                            <li>Các hệ thống TMĐT hiện tại thường thiết kế cho công ty lớn.</li>
+                            <li>Hạn chế về vốn đầu tư ban đầu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.5 Thách thức và Triển vọng</h2>
+            <div class="anim grid-2">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-orange);">⚔️ Tính cạnh tranh</h3>
+                    <p>Sản phẩm không chỉ cần "đưa lên mạng" mà phải đạt chuẩn toàn cầu.</p>
+                    <p style="margin-top: 20px;"><strong>Vấn đề Quyền riêng tư (Privacy):</strong></p>
+                    <ul>
+                        <li>Khách Âu/Mỹ rất lo ngại bảo mật dữ liệu.</li>
+                        <li>Doanh nghiệp Phi bắt buộc phải tuân thủ chuẩn quốc tế để xây dựng lòng tin.</li>
+                    </ul>
+                </div>
+                <div style="padding: 40px;">
+                    <h3 style="color: var(--accent-green);">📈 Triển vọng Tài chính</h3>
+                    <p>Doanh thu du lịch trực tuyến tăng trưởng thần tốc.</p>
+                    <div style="margin-top: 40px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Năm 1999</span>
+                            <strong>$5 Tỷ</strong>
+                        </div>
+                        <div style="width: 100%; height: 10px; background: #eee; border-radius: 5px;">
+                            <div style="width: 20%; height: 100%; background: var(--text-secondary); border-radius: 5px;"></div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; margin-top: 30px;">
+                            <span>Năm 2001</span>
+                            <strong style="color: var(--accent-green);">$30 Tỷ</strong>
+                        </div>
+                        <div style="width: 100%; height: 10px; background: #eee; border-radius: 5px;">
+                            <div style="width: 80%; height: 100%; background: var(--accent-green); border-radius: 5px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.6 Phạm vi nghiên cứu</h2>
+            <div class="anim">
+                <h1 style="text-align: center; margin-bottom: 50px;">4 Quốc gia Trọng điểm</h1>
+                <div class="member-grid">
+                    <div class="member-card" style="background: #fff;">
+                        <div style="font-size: 60px;">🇿🇦</div>
+                        <div class="member-name">Nam Phi</div>
+                        <p style="font-size: 16px; margin-top: 10px;">Tiêu chuẩn đối sánh (Benchmark) - Kinh tế phát triển nhất.</p>
+                    </div>
+                    <div class="member-card" style="background: #fff;">
+                        <div style="font-size: 60px;">🇰🇪</div>
+                        <div class="member-name">Kenya</div>
+                        <p style="font-size: 16px; margin-top: 10px;">Điểm đến Safari nổi tiếng thế giới.</p>
+                    </div>
+                    <div class="member-card" style="background: #fff;">
+                        <div style="font-size: 60px;">🇿🇼</div>
+                        <div class="member-name">Zimbabwe</div>
+                        <p style="font-size: 16px; margin-top: 10px;">Tiềm năng lớn nhưng gặp khó khăn chính trị.</p>
+                    </div>
+                    <div class="member-card" style="background: #fff;">
+                        <div style="font-size: 60px;">🇺🇬</div>
+                        <div class="member-name">Uganda</div>
+                        <p style="font-size: 16px; margin-top: 10px;">Thị trường mới nổi, giàu tài nguyên.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.7 Mục tiêu nghiên cứu</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong style="color: var(--accent-blue);">1. Đánh giá (Evaluate)</strong>
+                        <p style="margin-top: 5px;">Hiện trạng và tác động tiềm năng của TMĐT.</p>
+                    </div>
+                    <div class="info-box">
+                        <strong style="color: var(--accent-orange);">2. Xác định (Identify)</strong>
+                        <p style="margin-top: 5px;">Các rào cản ngăn cản việc áp dụng công nghệ.</p>
+                    </div>
+                    <div class="info-box">
+                        <strong style="color: var(--accent-purple);">3. Kiểm tra (Examine)</strong>
+                        <p style="margin-top: 5px;">Tính khả dụng (Usability) của website hiện tại.</p>
+                    </div>
+                    <div class="info-box">
+                        <strong style="color: #333;">4. Xây dựng (Develop)</strong>
+                        <p style="margin-top: 5px;">Khuyến nghị thực tế giúp doanh nghiệp thành công.</p>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 30px;">
+                    <em>Mục tiêu cuối cùng: Kiểm chứng thông qua ý kiến chuyên gia & công bố học thuật.</em>
+                </p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>1.8 Cấu trúc luận án</h2>
+            <div class="anim">
+                <h1 style="margin-bottom: 40px;">Tổng quan 11 Chương</h1>
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--text-secondary); text-transform: uppercase;">Phần 1: Lý thuyết</strong>
+                        <ul style="margin-top: 20px;">
+                            <li>Chương 1: Giới thiệu</li>
+                            <li>Chương 2: Tổng quan tài liệu</li>
+                            <li>Chương 3: Phương pháp luận</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 4px solid var(--accent-blue);">
+                        <strong style="color: var(--accent-blue); text-transform: uppercase;">Phần 2: Thực nghiệm</strong>
+                        <ul style="margin-top: 20px;">
+                            <li>Chương 4-5: Khảo sát Website</li>
+                            <li>Chương 6: Tính khả dụng</li>
+                            <li>Chương 7-9: Bảng câu hỏi</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 4px solid var(--accent-green);">
+                        <strong style="color: var(--accent-green); text-transform: uppercase;">Phần 3: Giải pháp</strong>
+                        <ul style="margin-top: 20px;">
+                            <li>Chương 10: Hướng dẫn</li>
+                            <li>Chương 11: Kết luận</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 class="anim" style="font-size: 120px; color: rgba(0,0,0,0.1);">END CH 1</h1>
+                <h2 class="anim" style="color: var(--text-primary); margin-top: -80px;">Kết thúc Chương 1</h2>
+                <p class="anim" style="margin-top: 40px;">Tiếp theo: Chương 2 - Cơ sở lý luận & Tổng quan tài liệu.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">02</p>
+                    <h2 style="margin-top: -80px;">CƠ SỞ LÝ LUẬN</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 2:<br>Tổng quan tài liệu</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Literature Review:</strong></p>
+                    <ul>
+                        <li>Phân tích các nghiên cứu hiện có về TMĐT & Du lịch.</li>
+                        <li>Đặc biệt tập trung vào bối cảnh các nước đang phát triển.</li>
+                        <li>Khung lý thuyết về Lợi ích, Rào cản và Niềm tin.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.1 Giới thiệu</h2>
+            <div class="anim">
+                <h1>Từ Giao dịch đến Giữ chân</h1>
+                <p>Một sự chuyển dịch tư duy quan trọng trong TMĐT:</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div style="padding: 30px; border: 1px solid #ddd; border-radius: 16px;">
+                        <h3 style="color: var(--text-secondary);">Transactional</h3>
+                        <p>Tập trung vào việc bán hàng đơn thuần (Sales).</p>
+                    </div>
+                    <div style="padding: 30px; background: var(--accent-blue); border-radius: 16px; color: white;">
+                        <h3 style="color: white;">Retention</h3>
+                        <p style="color: rgba(255,255,255,0.9);">Tập trung vào xây dựng mối quan hệ và lòng trung thành.</p>
+                    </div>
+                </div>
+                <p style="margin-top: 30px;">TMĐT không chỉ là công cụ bán hàng, mà là công cụ <strong>Quản trị quan hệ (Relationship Management)</strong>.</p>
+            </div>
+        </div>
+        <div class="slide">
+            <h2>2.2 Lợi ích của TMĐT trong Du lịch</h2>
+            <div class="anim">
+                <h1 style="text-align: center; margin-bottom: 50px;">3 Trụ cột Lợi ích</h1>
+                <div class="grid-3">
+                    <div style="background: white; padding: 40px 20px; border-radius: 20px; text-align: center; box-shadow: var(--shadow-card); border-top: 6px solid var(--accent-green);">
+                        <div style="font-size: 60px; margin-bottom: 20px;">💵</div>
+                        <h3>Tăng Doanh thu</h3>
+                        <p>Mở rộng thị trường, bán hàng 24/7.</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 20px; text-align: center; box-shadow: var(--shadow-card); border-top: 6px solid var(--accent-orange);">
+                        <div style="font-size: 60px; margin-bottom: 20px;">📉</div>
+                        <h3>Giảm Chi phí</h3>
+                        <p>Cắt giảm in ấn, nhân sự và hoa hồng trung gian.</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 20px; text-align: center; box-shadow: var(--shadow-card); border-top: 6px solid var(--accent-blue);">
+                        <div style="font-size: 60px; margin-bottom: 20px;">🧩</div>
+                        <h3>Sản phẩm Phức hợp</h3>
+                        <p>Hỗ trợ thông tin cho các tour du lịch phức tạp.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.2 Lợi ích 1: Tăng Doanh thu</h2>
+            <div class="anim grid-2">
+                <div class="info-box">
+                    <strong>Thị trường toàn cầu</strong>
+                    <p style="margin-top: 15px;">Website không bao giờ ngủ. Khách hàng từ New York hay Tokyo có thể đặt tour khi văn phòng tại Kenya đang đóng cửa.</p>
+                </div>
+                <div class="info-box" style="border-left-color: var(--accent-purple);">
+                    <strong>Bán hàng phút chót (Last-minute)</strong>
+                    <p style="margin-top: 15px;">Hàng không và khách sạn có thể đẩy hàng tồn kho (ghế trống/phòng trống) vào phút cuối với giá rẻ để tối ưu doanh thu.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.2 Lợi ích 2: Giảm Chi phí (Disintermediation)</h2>
+            <div class="anim">
+                <h1>Loại bỏ Trung gian</h1>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 50px; background: #fff; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft);">
+                    <div style="text-align: center; opacity: 0.5;">
+                        <h3>Mô hình Cũ</h3>
+                        <p>Khách ➔ Đại lý du lịch ➔ GDS ➔ Nhà cung cấp</p>
+                        <p style="color: var(--accent-red);">Mất 20% hoa hồng</p>
+                    </div>
+                    <div style="width: 2px; height: 100px; background: #ddd;"></div>
+                    <div style="text-align: center;">
+                        <h3 style="color: var(--accent-green);">Mô hình TMĐT</h3>
+                        <p>Khách ➔ Website ➔ Nhà cung cấp</p>
+                        <p style="color: var(--accent-green); font-weight: bold; font-size: 28px;">Giữ trọn 100% doanh thu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.3 Chuyển giao Tri thức (Knowledge Transfer)</h2>
+            <div class="anim">
+                <h1 style="font-size: 56px; text-align: center; margin-bottom: 40px; color: var(--text-primary);">"What it knows > What it owns"</h1>
+                
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong>Tài sản vô hình</strong>
+                        <p style="margin-top: 15px;">Trong kỷ nguyên số, dữ liệu về khách hàng quan trọng hơn tài sản vật lý (xe cộ, khách sạn).</p>
+                    </div>
+                    <div class="info-box" style="border-left-color: var(--accent-orange);">
+                        <strong>Cá nhân hóa (Personalisation)</strong>
+                        <p style="margin-top: 15px;">Sử dụng tri thức để tùy chỉnh trải nghiệm. Ví dụ: Tự động gợi ý món ăn chay cho khách hàng có lịch sử ăn kiêng.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.4 Quản trị sự thay đổi (Change Management)</h2>
+            <div class="anim">
+                <h1>Tái cấu trúc quy trình (BPR)</h1>
+                <p>Áp dụng TMĐT không chỉ là việc mua máy tính mới.</p>
+                <div style="background: #fff3f3; padding: 40px; border-radius: 16px; border-left: 8px solid var(--accent-orange); margin-top: 30px;">
+                    <h3 style="color: var(--accent-orange); margin-bottom: 15px;">Cảnh báo thất bại</h3>
+                    <p>"Nếu bạn tự động hóa một quy trình kém hiệu quả, bạn sẽ có một quy trình kém hiệu quả được tự động hóa nhanh hơn."</p>
+                </div>
+                <p style="margin-top: 30px;">➔ Cần thay đổi tư duy làm việc trước khi áp dụng công nghệ.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.5 Tam giác: Niềm tin - Bảo mật - Riêng tư</h2>
+            <div class="anim">
+                <p>Ba khái niệm thường bị nhầm lẫn nhưng có bản chất khác nhau:</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-blue);">Bảo mật</h3>
+                        <p style="color: #999; font-size: 18px;">Security</p>
+                        <p style="margin-top: 15px;">Vấn đề <strong>Kỹ thuật</strong> (Firewall, Mã hóa, SSL).</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-purple);">Niềm tin</h3>
+                        <p style="color: #999; font-size: 18px;">Trust</p>
+                        <p style="margin-top: 15px;">Vấn đề <strong>Tâm lý</strong> (Khách hàng có cảm thấy an toàn không?).</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-orange);">Riêng tư</h3>
+                        <p style="color: #999; font-size: 18px;">Privacy</p>
+                        <p style="margin-top: 15px;">Vấn đề <strong>Pháp lý/Đạo đức</strong> (Dữ liệu được dùng làm gì?).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.5 Quyền riêng tư (Privacy Paradox)</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1>Xung đột văn hóa</h1>
+                    <p>Có sự khác biệt lớn về quan điểm:</p>
+                    <ul>
+                        <li><strong>Khách Âu/Mỹ:</strong> Cực kỳ nhạy cảm. Coi thông tin cá nhân là tài sản bất khả xâm phạm.</li>
+                        <li><strong>Doanh nghiệp Phi:</strong> Ít quan tâm. Thường chia sẻ email khách hàng thoải mái.</li>
+                    </ul>
+                </div>
+                <div style="background: #fff; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-soft); display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 80px;">🔒</div>
+                        <h3 style="color: var(--text-primary);">Chính sách bảo mật</h3>
+                        <p>(Privacy Policy)</p>
+                        <p style="color: var(--accent-green); font-weight: bold; margin-top: 10px;">BẮT BUỘC PHẢI CÓ</p>
+                        <p>Để xuất khẩu dịch vụ sang phương Tây.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.6 Tính khả dụng & Tiếp cận</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong style="color: var(--accent-blue);">Usability (Dễ dùng)</strong>
+                        <p style="margin-top: 10px;">Mức độ dễ dàng để người dùng hoàn thành mục tiêu (tìm tin, đặt phòng) trên website.</p>
+                        <p><em>Công cụ đo: LIFT</em></p>
+                    </div>
+                    <div class="info-box" style="border-left-color: var(--accent-purple);">
+                        <strong style="color: var(--accent-purple);">Accessibility (Tiếp cận)</strong>
+                        <p style="margin-top: 10px;">Đảm bảo người khuyết tật (mù, khiếm thị) cũng có thể sử dụng website.</p>
+                        <p><em>Công cụ đo: Bobby</em></p>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 30px;">"Không bỏ lại ai phía sau trong thế giới số."</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>2.7 Các rào cản áp dụng TMĐT</h2>
+            <div class="anim">
+                <h1>5 Nhóm rào cản chính</h1>
+                <p>Khung lý thuyết tổng hợp từ tài liệu:</p>
+                <div style="display: flex; gap: 20px; margin-top: 40px; flex-wrap: wrap;">
+                    <span style="padding: 15px 30px; background: white; border-radius: 50px; box-shadow: var(--shadow-card); font-weight: bold;">1. Hạ tầng kỹ thuật</span>
+                    <span style="padding: 15px 30px; background: white; border-radius: 50px; box-shadow: var(--shadow-card); font-weight: bold;">2. Tổ chức & Chiến lược</span>
+                    <span style="padding: 15px 30px; background: white; border-radius: 50px; box-shadow: var(--shadow-card); font-weight: bold;">3. Tài chính</span>
+                    <span style="padding: 15px 30px; background: white; border-radius: 50px; box-shadow: var(--shadow-card); font-weight: bold;">4. Hành vi & Văn hóa</span>
+                    <span style="padding: 15px 30px; background: white; border-radius: 50px; box-shadow: var(--shadow-card); font-weight: bold; color: var(--accent-red);">5. Pháp lý & Bảo mật</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 class="anim" style="font-size: 120px; color: rgba(0,0,0,0.1);">END CH 2</h1>
+                <h2 class="anim" style="color: var(--text-primary); margin-top: -80px;">Kết thúc Chương 2</h2>
+                <p class="anim" style="margin-top: 40px;">Tiếp theo: Chương 3 - Phương pháp nghiên cứu.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">03</p>
+                    <h2 style="margin-top: -80px;">THIẾT KẾ NGHIÊN CỨU</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 3:<br>Phương pháp luận</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Research Methodology:</strong></p>
+                    <ul>
+                        <li>Triết lý nghiên cứu (Diễn giải).</li>
+                        <li>Chiến lược (Lý thuyết nền).</li>
+                        <li>Tam giác dữ liệu (Triangulation).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.1 Sự cần thiết của Dữ liệu gốc</h2>
+            <div class="anim">
+                <h1>Khoảng trống dữ liệu (Data Gap)</h1>
+                <p>Tại sao phải nghiên cứu thực địa?</p>
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div style="opacity: 0.6;">
+                        <h3>Dữ liệu thứ cấp</h3>
+                        <p>Rất ít tài liệu học thuật về TMĐT tại Châu Phi. Hầu hết mô hình là của phương Tây.</p>
+                    </div>
+                    <div style="border-left: 4px solid var(--accent-green); padding-left: 30px;">
+                        <h3 style="color: var(--accent-green);">Dữ liệu sơ cấp</h3>
+                        <p>Bắt buộc phải thu thập dữ liệu trực tiếp từ các tổ chức để phản ánh đúng thực tế.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <h2>3.2 Triết lý nghiên cứu (Research Philosophy)</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div style="padding: 40px; background: #f5f5f7; border-radius: 20px; opacity: 0.5;">
+                        <h3>1. Thực chứng (Positivist)</h3>
+                        <p>Tin rằng thực tế là khách quan, đo lường bằng con số cứng nhắc.</p>
+                        <p><em>Thường dùng trong khoa học tự nhiên.</em></p>
+                    </div>
+                    <div style="padding: 40px; background: white; border-radius: 20px; border: 2px solid var(--accent-blue); box-shadow: var(--shadow-card); transform: scale(1.05);">
+                        <h3 style="color: var(--accent-blue);">2. Diễn giải (Interpretivist)</h3>
+                        <p>Tin rằng thực tế phụ thuộc vào ý nghĩa con người gán cho nó.</p>
+                        <p><strong>Lý do chọn:</strong> TMĐT là một hệ thống Xã hội - Kỹ thuật (Socio-technical), không thể tách rời yếu tố con người và văn hóa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.3 Chiến lược tiếp cận</h2>
+            <div class="anim grid-2">
+                <div class="info-box">
+                    <strong>Nghiên cứu Cá biệt (Idiographic)</strong>
+                    <p style="margin-top: 15px;">Tập trung hiểu sâu sắc bối cảnh <strong>riêng biệt</strong> của Châu Phi, thay vì áp đặt các quy luật chung của thế giới.</p>
+                </div>
+                <div class="info-box" style="border-left-color: var(--accent-purple);">
+                    <strong>Lý thuyết nền (Grounded Theory)</strong>
+                    <p style="margin-top: 15px;">Không bắt đầu bằng giả thuyết có sẵn. Lý thuyết sẽ được "xây dựng" từ chính dữ liệu thực tế thu thập được.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.4 Thiết kế & Lấy mẫu</h2>
+            <div class="anim">
+                <h1 style="margin-bottom: 40px;">Khảo sát Cắt ngang (Cross-sectional)</h1>
+                <div style="display: flex; gap: 30px;">
+                    <div style="flex: 1; background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-orange);">Mẫu Phi xác suất</h3>
+                        <p>Do không có danh sách đầy đủ tất cả công ty du lịch, tác giả chọn mẫu theo phương pháp:</p>
+                        <ul>
+                            <li><strong>Phán đoán:</strong> Chọn 4 nước tiêu biểu.</li>
+                            <li><strong>Thuận tiện:</strong> Chọn các cty tìm thấy online.</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1; background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-green);">Đối tượng</h3>
+                        <p>Các nhà điều hành Tour, Khách sạn, Hãng hàng không và Tổ chức Du lịch Quốc gia (NTOs).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.5 Tam giác dữ liệu (Data Triangulation)</h2>
+            <div class="anim">
+                <p style="text-align: center; font-size: 32px; margin-bottom: 50px;">Kết hợp 3 kỹ thuật để kiểm chứng chéo:</p>
+                <div class="grid-3" style="text-align: center;">
+                    <div style="position: relative;">
+                        <div style="width: 150px; height: 150px; background: white; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 60px; box-shadow: var(--shadow-soft);">🌐</div>
+                        <h3>1. Website</h3>
+                        <p>Phân tích nội dung & kỹ thuật.</p>
+                    </div>
+                    <div style="position: relative;">
+                        <div style="width: 150px; height: 150px; background: white; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 60px; box-shadow: var(--shadow-soft);">📝</div>
+                        <h3>2. Câu hỏi</h3>
+                        <p>Khảo sát ý kiến nhà quản lý.</p>
+                    </div>
+                    <div style="position: relative;">
+                        <div style="width: 150px; height: 150px; background: white; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 60px; box-shadow: var(--shadow-soft);">⚖️</div>
+                        <h3>3. Đối sánh</h3>
+                        <p>So sánh với chuẩn Quốc tế.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.5 Kỹ thuật 1: Phân tích Website</h2>
+            <div class="anim">
+                <h1>Quan sát "Mặt tiền"</h1>
+                <p>Truy cập trực tiếp vào <strong>554 website</strong> để đánh giá:</p>
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div class="info-box">
+                        <strong>Chức năng:</strong>
+                        <p>Có thanh toán không? Có form liên hệ không?</p>
+                    </div>
+                    <div class="info-box">
+                        <strong>Kỹ thuật:</strong>
+                        <p>Tốc độ tải trang, lỗi liên kết, tính khả dụng.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.5 Kỹ thuật 2: Bảng câu hỏi</h2>
+            <div class="anim">
+                <h1>Thăm dò "Hậu trường"</h1>
+                <p>Gửi tới CEO/Giám đốc Marketing để tìm hiểu:</p>
+                <ul style="font-size: 28px; line-height: 2; margin-top: 30px;">
+                    <li>🧠 Nhận thức về tầm quan trọng của TMĐT.</li>
+                    <li>🚧 Các rào cản nội bộ (Tài chính, Nhân sự).</li>
+                    <li>📅 Kế hoạch đầu tư trong tương lai.</li>
+                </ul>
+                <p style="margin-top: 20px;"><em>(Sử dụng thang đo Likert 1-5 để lượng hóa thái độ).</em></p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.5 Kỹ thuật 3: Đối sánh (Benchmarking)</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1>Hệ quy chiếu</h1>
+                    <p>Để biết Châu Phi đang đứng ở đâu, cần so sánh với những người giỏi nhất.</p>
+                    <p style="margin-top: 20px;"><strong>Đối tượng so sánh:</strong></p>
+                    <ul>
+                        <li>Expedia.com (OTA toàn cầu).</li>
+                        <li>British Airways (Hàng không).</li>
+                        <li>Marriott (Khách sạn).</li>
+                    </ul>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <div style="padding: 40px; background: #1d1d1f; color: white; border-radius: 20px; text-align: center;">
+                        <h3 style="color: white;">Mục đích</h3>
+                        <p style="color: #bbb;">Xác định "Khoảng cách số" (Digital Divide Gap) cần lấp đầy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.6 Mô hình Trưởng thành TMĐT (eMaturity)</h2>
+            <div class="anim">
+                <p style="text-align: center; margin-bottom: 40px;">Tác giả phân loại website vào 3 cấp độ:</p>
+                <div class="grid-3">
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">
+                        <h1 style="color: var(--text-secondary);">Level 1</h1>
+                        <h3 style="color: var(--accent-red);">Publish</h3>
+                        <p>Thông tin tĩnh (Brochureware).</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">
+                        <h1 style="color: var(--text-secondary);">Level 2</h1>
+                        <h3 style="color: var(--accent-orange);">Interact</h3>
+                        <p>Tương tác cơ bản (Email, Form).</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card); transform: scale(1.1); border: 2px solid var(--accent-green);">
+                        <h1 style="color: var(--text-secondary);">Level 3</h1>
+                        <h3 style="color: var(--accent-green);">Transact</h3>
+                        <p>Giao dịch toàn diện (Payment).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.6 Chi tiết: Level 1 (Publish)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 32px; color: var(--accent-red);">Brochureware</strong>
+                    <p style="margin-top: 20px;">Website chỉ là phiên bản điện tử của tờ rơi giấy.</p>
+                    <ul>
+                        <li>Thông tin một chiều.</li>
+                        <li>Cập nhật thủ công, ít đổi mới.</li>
+                        <li>Không có tính năng tương tác.</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    <div style="font-size: 150px;">📰</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.6 Chi tiết: Level 2 (Interact)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white; border-left-color: var(--accent-orange);">
+                    <strong style="font-size: 32px; color: var(--accent-orange);">Communication</strong>
+                    <p style="margin-top: 20px;">Cho phép trao đổi thông tin hai chiều.</p>
+                    <ul>
+                        <li>Có Enquiry Form.</li>
+                        <li>Có tính năng tìm kiếm.</li>
+                        <li>Tuy nhiên: Quy trình đặt chỗ vẫn cần con người xử lý thủ công (offline).</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    <div style="font-size: 150px;">📧</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>3.6 Chi tiết: Level 3 (Transact)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white; border-left-color: var(--accent-green);">
+                    <strong style="font-size: 32px; color: var(--accent-green);">Full E-commerce</strong>
+                    <p style="margin-top: 20px;">Website là một kênh bán hàng độc lập.</p>
+                    <ul>
+                        <li>Kiểm tra chỗ trống thời gian thực (Real-time availability).</li>
+                        <li>Thanh toán thẻ tín dụng an toàn.</li>
+                        <li>Xác nhận đặt chỗ tức thì.</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    <div style="font-size: 150px;">💳</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 class="anim" style="font-size: 120px; color: rgba(0,0,0,0.1);">END CH 3</h1>
+                <h2 class="anim" style="color: var(--text-primary); margin-top: -80px;">Kết thúc Chương 3</h2>
+                <p class="anim" style="margin-top: 40px;">Tiếp theo: Chương 4 - Khảo sát đo lường hiệu quả Website.</p>
+            </div>
+        </div>
+
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">04</p>
+                    <h2 style="margin-top: -80px;">KHẢO SÁT & ĐÁNH GIÁ</h2>
+                    <h1 style="font-size: 60px; color: var(--text-primary);">Chương 4:<br>Các khảo sát đo lường hiệu quả Website TMĐT</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>4.1 Giới thiệu & Mục tiêu.</li>
+                        <li>4.2 Phương pháp nghiên cứu.</li>
+                        <li>4.3 Các tính năng đánh giá (Mô hình Yao).</li>
+                        <li>Phân nhóm website & Chuyển giao tri thức.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.1 Giới thiệu</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px;">Mục tiêu chính</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Đánh giá website của các tổ chức du lịch tại: <strong>Nam Phi, Kenya, Zimbabwe, Uganda</strong>.</li>
+                        <li>Xác định khả năng hỗ trợ TMĐT.</li>
+                        <li>Đánh giá năng lực cạnh tranh trên thị trường quốc tế.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-red);">
+                    <strong style="font-size: 24px;">Bối cảnh</strong>
+                    <p style="margin-top: 15px;">Các tổ chức du lịch Châu Phi muốn tham gia thị trường toàn cầu nhưng cần website hỗ trợ giao tiếp và kinh doanh trực tuyến hiệu quả.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.1 Phạm vi & Cơ sở nghiên cứu</h2>
+            <div class="anim">
+                <p>Nội dung dựa trên 5 bài báo khoa học đã công bố, thực hiện 5 cuộc khảo sát:</p>
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>1. Mức độ áp dụng</strong>
+                        <p>So sánh Châu Phi với Mỹ & Âu.</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>2. CRM</strong>
+                        <p>Quản trị quan hệ khách hàng.</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>3. Lưu lượng (Traffic)</strong>
+                        <p>Sử dụng công cụ Alexa.</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>4. Quảng bá Web</strong>
+                        <p>Các kỹ thuật xúc tiến Internet.</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>5. Tri thức</strong>
+                        <p>Chuyển giao tri thức qua TMĐT.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.2 Phương pháp nghiên cứu</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-blue);">Tính chất</strong>
+                    <p style="margin-top: 10px;">Nghiên cứu mang tính thăm dò (Exploratory) nhằm khám phá mức độ áp dụng TMĐT.</p>
+                </div>
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-green);">Đối tượng khảo sát</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Hãng hàng không quốc gia.</li>
+                        <li>Vườn quốc gia & Tổ chức xúc tiến.</li>
+                        <li>Công ty thuê xe.</li>
+                        <li>Đại lý du lịch & Nhà tổ chức tour.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.2 Thu thập dữ liệu & Chọn mẫu</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-orange);">Cách tìm Website</h3>
+                        <ul style="margin-top: 15px;">
+                            <li><strong>Từ khóa:</strong> "Major Hotels in South Africa", "Travel Agencies in Germany"...</li>
+                            <li><strong>Công cụ:</strong> Google (Robot indexing) và Excite (Concept-based indexing).</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-purple);">Nguồn bổ sung</h3>
+                        <ul style="margin-top: 15px;">
+                            <li>Hiệp hội du lịch (TBCSA, KATO).</li>
+                            <li>Hội chợ World Travel Market (London 2004).</li>
+                            <li><strong>Phương pháp chọn mẫu:</strong> Thuận tiện (Availability sampling).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.2 So sánh & Cách phân tích</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="font-size: 24px;">Chiến lược Đối chuẩn (Benchmarking)</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>So sánh Châu Phi với <strong>Châu Âu & Hoa Kỳ</strong> (thị trường TMĐT phát triển).</li>
+                            <li>Mục đích: Đánh giá hiệu quả và xác định điểm cần cải thiện.</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-blue);">
+                        <strong style="font-size: 24px;">Cách đánh giá</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Tác giả đóng vai khách hàng.</li>
+                            <li>Truy cập và điều hướng website.</li>
+                            <li>Ghi nhận: <strong>Có / Không</strong> có các tính năng.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3 Các tính năng đánh giá Website</h2>
+            <div class="anim flex-center">
+                <div style="text-align: center; max-width: 900px;">
+                    <h1 style="color: var(--accent-teal);">Mô hình Yao (2004)</h1>
+                    <p style="font-size: 28px; margin-top: 20px;">Được điều chỉnh cho ngành du lịch để đánh giá mức độ áp dụng TMĐT dựa trên sự tương tác và tham gia của khách hàng.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.1 Mức độ áp dụng: Nhóm Thông tin</h2>
+            <div class="anim grid-3">
+                <div class="member-card" style="background: white;">
+                    <strong style="font-size: 22px;">Thông tin DN</strong>
+                    <p style="margin-top: 10px;">Giới thiệu tổ chức, hoạt động thị trường. Tạo độ tin cậy.</p>
+                </div>
+                <div class="member-card" style="background: white;">
+                    <strong style="font-size: 22px;">Sản phẩm / Dịch vụ</strong>
+                    <p style="margin-top: 10px;">Mô tả ngắn gọn, hình ảnh tour ảo, thông tin trước chuyến đi.</p>
+                </div>
+                <div class="member-card" style="background: white;">
+                    <strong style="font-size: 22px;">Thông tin bổ sung</strong>
+                    <p style="margin-top: 10px;">Chỗ ở, di chuyển, tham quan. Hỗ trợ chuẩn bị chuyến đi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.1 Mức độ áp dụng: Tương tác & Bảo mật</h2>
+            <div class="anim grid-3">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="color: var(--accent-blue);">FAQ</strong>
+                    <p>Câu hỏi thường gặp. Giúp giải đáp thắc mắc nhanh chóng.</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="color: var(--accent-green);">Tính tương tác</strong>
+                    <p>Bộ lọc, so sánh, chọn lựa. Tăng quyền kiểm soát cho người dùng.</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: white; border-left-color: var(--accent-red);">
+                    <strong style="color: var(--accent-red);">Bảo mật</strong>
+                    <p>Chính sách riêng tư, cam kết bảo vệ dữ liệu cá nhân.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.1 Mức độ áp dụng: Giao dịch</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <div style="font-size: 50px; margin-bottom: 10px;">🎫</div>
+                        <strong>Đặt chỗ Online</strong>
+                        <p>Vé máy bay, phòng khách sạn. Tra cứu thời gian thực.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <div style="font-size: 50px; margin-bottom: 10px;">⚙️</div>
+                        <strong>Quản lý Đặt chỗ</strong>
+                        <p>Xem, sửa, hủy đơn đặt. Theo dõi tiến trình.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <div style="font-size: 50px; margin-bottom: 10px;">💳</div>
+                        <strong>Thanh toán</strong>
+                        <p>Thẻ tín dụng, chuyển khoản, đổi tiền tệ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.2 Quản trị Quan hệ Khách hàng (CRM) - Giao tiếp</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="font-size: 24px; color: var(--accent-purple);">Email & Liên hệ</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Giao tiếp hiệu quả, tiết kiệm.</li>
+                        <li>Tiếp nhận yêu cầu trực tiếp, không qua trung gian.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-purple);">
+                    <strong style="font-size: 24px; color: var(--accent-purple);">Phản hồi & Khảo sát</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Biểu mẫu phản hồi online.</li>
+                        <li>Khảo sát mức độ hài lòng.</li>
+                        <li>Báo cáo vấn đề dịch vụ.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.2 CRM - Gắn kết & Khuyến mãi</h2>
+            <div class="anim grid-3">
+                <div class="member-card" style="background: white;">
+                    <strong>Bản tin (Newsletter)</strong>
+                    <p>Cập nhật sản phẩm, gửi thông tin phù hợp cho khách trung thành.</p>
+                </div>
+                <div class="member-card" style="background: white;">
+                    <strong>Liên kết (Links)</strong>
+                    <p>Liên kết 2 chiều với đối tác để tăng uy tín và traffic.</p>
+                </div>
+                <div class="member-card" style="background: white;">
+                    <strong>Khách thân thiết</strong>
+                    <p>Tích điểm, đổi ưu đãi, giảm giá cho khách mua online.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.2 CRM - Cá nhân hóa & Thu hút</h2>
+            <div class="anim grid-2">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-blue);">Dịch vụ gọi lại & Cá nhân hóa</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Doanh nghiệp liên hệ lại theo yêu cầu.</li>
+                        <li>Nội dung phù hợp từng khách hàng.</li>
+                        <li>Xử lý khiếu nại.</li>
+                    </ul>
+                </div>
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-green);">Tải miễn phí & Trò chơi</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Thu hút lưu lượng truy cập.</li>
+                        <li>Tăng mức độ tương tác.</li>
+                        <li>Nội dung cập nhật thường xuyên.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.3 Quảng bá dựa trên Internet</h2>
+            <div class="anim">
+                <p>Khảo sát các kỹ thuật "tại chỗ" (on-site) để xây dựng lưu lượng truy cập.</p>
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>Hỗ trợ tìm kiếm</strong>
+                        <p>Thẻ Meta, Thẻ tiêu đề (Title tags) để tối ưu SEO.</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>Lan truyền</strong>
+                        <p>Nút "Gửi trang này", Bưu thiếp điện tử, Trang cửa ngõ (Doorway pages).</p>
+                    </div>
+                    <div style="padding: 20px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>Tính năng bổ sung</strong>
+                        <p>Đánh dấu trang (Bookmark), Ngày cập nhật gần nhất.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.4 Phân nhóm Website (Chuyển giao tri thức)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px;">3 Cấp độ phát triển</strong>
+                    <ul style="margin-top: 15px;">
+                        <li><strong>Cấp độ 1:</strong> Cung cấp thông tin (Sản phẩm & Phi sản phẩm). Ít tương tác.</li>
+                        <li><strong>Cấp độ 2:</strong> Giao dịch hạn chế (Có đặt chỗ, gửi yêu cầu).</li>
+                        <li><strong>Cấp độ 3:</strong> TMĐT hoàn chỉnh (Đặt chỗ thời gian thực, thanh toán, eCRM).</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-orange);">
+                    <strong style="font-size: 24px;">Mục đích phân nhóm</strong>
+                    <p style="margin-top: 15px;">Đánh giá mức độ chuyển giao tri thức và so sánh trình độ phát triển giữa các quốc gia.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>4.3.5 Quy trình Chuyển giao Tri thức</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--accent-blue); font-size: 20px;">1. Thu thập (Acquisition)</strong>
+                        <ul style="margin-top: 10px; font-size: 18px;">
+                            <li>Lập hồ sơ khách hàng.</li>
+                            <li>Khảo sát, Chat trực tuyến.</li>
+                            <li>Sổ lưu bút.</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--accent-purple); font-size: 20px;">2. Phân phối (Distribution)</strong>
+                        <ul style="margin-top: 10px; font-size: 18px;">
+                            <li>Bản tin điện tử.</li>
+                            <li>Diễn đàn thảo luận.</li>
+                            <li>Kết nối người tìm & người có tri thức.</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--accent-green); font-size: 20px;">3. Ứng dụng (Application)</strong>
+                        <ul style="margin-top: 10px; font-size: 18px;">
+                            <li>Hệ thống gợi ý.</li>
+                            <li>Cá nhân hóa nội dung.</li>
+                            <li>Chương trình khách hàng thân thiết.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">05</p>
+                    <h2 style="margin-top: -80px;">KẾT QUẢ PHÂN TÍCH</h2>
+                    <h1 style="font-size: 60px; color: var(--text-primary);">Chương 5:<br>Phân tích hiệu quả Website của các tổ chức du lịch Châu Phi</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>5.1 Giới thiệu & Mục tiêu.</li>
+                        <li>5.2 Đo lường hiệu quả theo ngành (Hàng không, Khách sạn, Đại lý...).</li>
+                        <li>5.3 Kỹ thuật xúc tiến trên Internet.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.1 Giới thiệu</h2>
+            <div class="anim">
+                <p>Đánh giá website du lịch tại 4 nước trọng điểm: <strong>Nam Phi, Kenya, Zimbabwe, Uganda</strong>.</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Trọng tâm</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Thương mại điện tử (E-commerce).</li>
+                            <li>Quản trị quan hệ khách hàng (CRM).</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-orange);">So sánh</strong>
+                        <p style="margin-top: 15px;">Đối chiếu với tiêu chuẩn của <strong>Mỹ và Tây Âu</strong> để thấy rõ khoảng cách phát triển.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Mục tiêu nghiên cứu (Chương 5)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px; color: var(--accent-red);">Các câu hỏi chính</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Mức độ áp dụng TMĐT đến đâu?</li>
+                        <li>Website có đủ hấp dẫn để thu hút khách không?</li>
+                        <li>Doanh nghiệp tương tác với khách hàng như thế nào (CRM)?</li>
+                    </ul>
+                </div>
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">🚦</div>
+                        <strong>Phân tích Traffic</strong>
+                        <p>Đo lường lưu lượng truy cập website thực tế.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.2 Đo lường Website TMĐT</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div style="padding: 40px; background: white; border-radius: 20px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-purple);">Quy mô khảo sát</h3>
+                        <p style="font-size: 24px; margin-top: 20px;"><strong>Hơn 500</strong> website du lịch.</p>
+                        <p>Thời gian: Trong vòng <strong>18 tháng</strong>.</p>
+                    </div>
+                    <div style="padding: 40px; background: white; border-radius: 20px; box-shadow: var(--shadow-card); border-left: 5px solid var(--accent-purple);">
+                        <h3 style="color: var(--accent-purple);">Quan điểm</h3>
+                        <p style="margin-top: 20px;">Website không chỉ là nơi cung cấp thông tin (Brochureware).</p>
+                        <p>Website = Công cụ Marketing + Bán hàng.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.2 Tiêu chí & Kết quả chung</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-green);">Tiêu chí đánh giá</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Đặt chỗ (Booking) online.</li>
+                        <li>Thanh toán (Payment) online.</li>
+                        <li>CRM (Tương tác khách hàng).</li>
+                        <li>Bảo mật thông tin.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fff5f5; border-left-color: var(--accent-red);">
+                    <strong style="color: var(--accent-red);">Kết quả sơ bộ</strong>
+                    <p style="margin-top: 15px; font-size: 28px;">Châu Phi phát triển <strong>chậm hơn</strong> so với phương Tây.</p>
+                    <p>(Thiếu hụt các tính năng giao dịch cốt lõi).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.2.1 Hãng Hàng không & Tổ chức Xúc tiến</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Điểm mạnh</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Mạnh về cung cấp thông tin.</li>
+                        <li>CRM phổ biến: Email & Form liên hệ.</li>
+                    </ul>
+                </div>
+                <div class="member-card" style="background: white; text-align: left; border: 2px solid var(--accent-orange);">
+                    <strong style="font-size: 24px; color: var(--accent-orange);">Điểm yếu</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Rất hiếm chương trình khách hàng thân thiết (Loyalty).</li>
+                        <li>Thua kém website phương Tây về: Booking, Payment, Loyalty systems.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.2.2 Khách sạn & Khu lưu trú</h2>
+            <div class="anim grid-3">
+                <div style="text-align: center; padding: 20px; background: white; border-radius: 16px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">🖼️</div>
+                    <strong>Hình ảnh</strong>
+                    <p>Có mô tả sản phẩm & hình ảnh tốt.</p>
+                </div>
+                <div style="text-align: center; padding: 20px; background: white; border-radius: 16px;">
+                    <div style="font-size: 50px; margin-bottom: 10px;">📅</div>
+                    <strong>Đặt phòng</strong>
+                    <p>Tính năng đặt phòng online phổ biến hơn các ngành khác.</p>
+                </div>
+                <div style="text-align: center; padding: 20px; background: #fff5f5; border-radius: 16px; border: 1px solid var(--accent-red);">
+                    <div style="font-size: 50px; margin-bottom: 10px;">🔒</div>
+                    <strong style="color: var(--accent-red);">Hạn chế</strong>
+                    <p>Thanh toán online thấp. Thiếu chính sách bảo mật.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.2.3 Đại lý Du lịch & Công ty Thuê xe</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="color: var(--accent-blue);">Travel Agencies</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Số lượng website nhiều nhất.</li>
+                        <li>Mục đích: Chủ yếu để <strong>quảng bá</strong>.</li>
+                        <li>Rất ít tính năng giao dịch online.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="color: var(--accent-purple);">Car Rental</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Số lượng website ít.</li>
+                        <li>Tập trung chủ yếu ở <strong>Nam Phi</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>5.3 Kỹ thuật Xúc tiến trên Internet</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div style="padding: 30px; background: #f0fdf4; border-radius: 16px;">
+                        <h3 style="color: var(--accent-green);">Đã làm được</h3>
+                        <p style="margin-top: 15px;">Đa số website có thẻ tiêu đề (Title) & thẻ mô tả (Meta tags) để hỗ trợ SEO cơ bản.</p>
+                    </div>
+                    <div style="padding: 30px; background: #fff5f5; border-radius: 16px;">
+                        <h3 style="color: var(--accent-red);">Chưa làm được</h3>
+                        <ul style="margin-top: 15px;">
+                            <li>Ít Newsletter (Bản tin).</li>
+                            <li>Ít khảo sát khách hàng.</li>
+                            <li>Không cập nhật thường xuyên.</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold;">=> Website kém hấp dẫn.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">06</p>
+                    <h2 style="margin-top: -80px;">ĐÁNH GIÁ KỸ THUẬT</h2>
+                    <h1 style="font-size: 60px; color: var(--text-primary);">Chương 6:<br>Các vấn đề về Khả năng truy cập và Tính khả dụng</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Trọng tâm:</strong> Đánh giá chất lượng kỹ thuật của nội dung website du lịch.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Tại sao điều này quan trọng?</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1 style="color: var(--accent-red);">Why Important?</h1>
+                    <p style="font-size: 24px; margin-top: 20px;">Internet & Du lịch ngày càng phát triển song hành.</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px;">Website là "Bộ mặt" doanh nghiệp</strong>
+                    <p style="margin-top: 15px;">Một website tốt giúp:</p>
+                    <ul style="margin-top: 10px;">
+                        <li>📈 Tăng khách hàng.</li>
+                        <li>💰 Tăng doanh thu.</li>
+                        <li>🌍 Phục vụ được nhiều đối tượng hơn.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Accessibility là gì?</h2>
+            <div class="anim grid-2">
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 100px; margin-bottom: 20px;">♿</div>
+                        <h1 style="color: var(--accent-blue);">Khả năng truy cập</h1>
+                    </div>
+                </div>
+                <div class="info-box" style="margin: 0; background: #f0f8ff; border-left-color: var(--accent-blue);">
+                    <strong style="font-size: 24px;">Website dùng được cho:</strong>
+                    <ul style="margin-top: 20px; font-size: 24px; line-height: 1.8;">
+                        <li>Người khuyết tật (thị giác, thính giác...).</li>
+                        <li>Người lớn tuổi.</li>
+                        <li>Người dùng công nghệ cũ hoặc mạng yếu.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Usability là gì?</h2>
+            <div class="anim grid-2">
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 100px; margin-bottom: 20px;">🖱️</div>
+                        <h1 style="color: var(--accent-orange);">Tính khả dụng</h1>
+                        <p>(Dễ sử dụng)</p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fffaf0; border-left-color: var(--accent-orange);">
+                    <strong style="font-size: 24px;">Website dễ dùng khi:</strong>
+                    <ul style="margin-top: 20px; font-size: 24px; line-height: 1.8;">
+                        <li>✅ Dễ tìm thông tin.</li>
+                        <li>✅ Menu rõ ràng.</li>
+                        <li>✅ Điều hướng đơn giản.</li>
+                        <li>✅ Không rối mắt.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Nghiên cứu để làm gì?</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Quy mô</strong>
+                        <p style="margin-top: 15px; font-size: 20px;">Khảo sát hơn <strong>300 website</strong> bao gồm:</p>
+                        <ul>
+                            <li>Hãng hàng không.</li>
+                            <li>Khách sạn.</li>
+                            <li>Công ty du lịch.</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Công cụ Bobby</strong>
+                        <p style="margin-top: 15px;">Dùng để đánh giá <strong>Accessibility</strong> (Khả năng tiếp cận).</p>
+                    </div>
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Công cụ LIFT</strong>
+                        <p style="margin-top: 15px;">Dùng để đánh giá <strong>Usability</strong> (Tính khả dụng).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">06</p>
+                    <h2 style="margin-top: -80px;">ĐÁNH GIÁ KỸ THUẬT</h2>
+                    <h1 style="font-size: 60px; color: var(--text-primary);">Chương 6:<br>Các vấn đề về Khả năng truy cập và Tính khả dụng</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>Định nghĩa Accessibility & Usability.</li>
+                        <li>Kết quả khảo sát bằng công cụ Bobby & LIFT.</li>
+                        <li>So sánh và Ý nghĩa kinh doanh.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Tại sao điều này quan trọng?</h2>
+            <div class="anim grid-2">
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h1 style="color: var(--accent-red); font-size: 60px;">WHY IMPORTANT?</h1>
+                    <p style="font-size: 24px; margin-top: 20px;">Internet & Du lịch ngày càng phát triển song hành.</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px;">Website là "Bộ mặt" doanh nghiệp</strong>
+                    <p style="margin-top: 15px;">Một website tốt giúp:</p>
+                    <ul style="margin-top: 10px; font-size: 22px;">
+                        <li>📈 Tăng khách hàng.</li>
+                        <li>💰 Tăng doanh thu.</li>
+                        <li>🌍 Phục vụ được nhiều đối tượng hơn.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Accessibility là gì?</h2>
+            <div class="anim grid-2">
+                <div style="text-align: center; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <div style="font-size: 100px; margin-bottom: 20px;">♿</div>
+                    <h1 style="color: var(--accent-blue);">Khả năng truy cập</h1>
+                </div>
+                <div class="info-box" style="margin: 0; background: #f0f8ff; border-left-color: var(--accent-blue);">
+                    <strong style="font-size: 24px;">Website dùng được cho mọi người:</strong>
+                    <ul style="margin-top: 20px; font-size: 24px; line-height: 1.8;">
+                        <li>Người khuyết tật.</li>
+                        <li>Người lớn tuổi.</li>
+                        <li>Người dùng công nghệ cũ hoặc mạng yếu.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Usability là gì?</h2>
+            <div class="anim grid-2">
+                <div style="text-align: center; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <div style="font-size: 100px; margin-bottom: 20px;">🖱️</div>
+                    <h1 style="color: var(--accent-red);">Tính khả dụng</h1>
+                    <p>(Dễ sử dụng)</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fffaf0; border-left-color: var(--accent-red);">
+                    <strong style="font-size: 24px;">Website dễ dùng khi:</strong>
+                    <ul style="margin-top: 20px; font-size: 24px; line-height: 1.8;">
+                        <li>✅ Dễ tìm thông tin.</li>
+                        <li>✅ Menu rõ ràng.</li>
+                        <li>✅ Điều hướng đơn giản.</li>
+                        <li>✅ Không rối mắt.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Nghiên cứu để làm gì?</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Quy mô</strong>
+                        <p style="margin-top: 15px; font-size: 20px;">Khảo sát hơn <strong>300 website</strong> bao gồm:</p>
+                        <ul>
+                            <li>Hãng hàng không.</li>
+                            <li>Khách sạn.</li>
+                            <li>Công ty du lịch.</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Công cụ Bobby</strong>
+                        <p style="margin-top: 15px;">Dùng để đánh giá <strong>Accessibility</strong> (Khả năng tiếp cận).</p>
+                    </div>
+                    <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="font-size: 24px; color: var(--accent-red);">Công cụ LIFT</strong>
+                        <p style="margin-top: 15px;">Dùng để đánh giá <strong>Usability</strong> (Tính khả dụng).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Kết quả đánh giá</h2>
+            <div class="anim grid-2">
+                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <h1 style="font-size: 120px; color: var(--accent-red); margin: 0;">24%</h1>
+                    <p style="font-size: 24px; font-weight: bold;">Website đạt tốt cả 2 tiêu chí</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px;">Các lỗi phổ biến:</strong>
+                    <ul style="margin-top: 20px; font-size: 22px;">
+                        <li>❌ Thiếu mô tả hình ảnh (Alt text) & Video.</li>
+                        <li>❌ Giao diện chưa thân thiện với người dùng.</li>
+                        <li>❌ Màu sắc tương phản kém.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>So sánh Châu Phi & Châu Âu</h2>
+            <div class="anim grid-2">
+                <div style="padding: 40px; background: white; border-radius: 20px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-blue);">
+                    <h3 style="color: var(--accent-blue);">Website Châu Âu 🇪🇺</h3>
+                    <ul style="margin-top: 20px; font-size: 22px;">
+                        <li>Nhiều công nghệ, hiệu ứng đẹp.</li>
+                        <li><strong>Nhược điểm:</strong> Nhiều lỗi kỹ thuật hơn do phức tạp.</li>
+                    </ul>
+                </div>
+                <div style="padding: 40px; background: white; border-radius: 20px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-orange);">
+                    <h3 style="color: var(--accent-orange);">Website Châu Phi 🌍</h3>
+                    <ul style="margin-top: 20px; font-size: 22px;">
+                        <li>Thiết kế đơn giản hơn.</li>
+                        <li><strong>Ưu điểm:</strong> Ít lỗi kỹ thuật hơn (do cấu trúc đơn giản).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Ý nghĩa Kinh doanh (Business Impact)</h2>
+            <div class="anim flex-center">
+                <div style="display: flex; gap: 40px; align-items: center; width: 100%;">
+                    <div style="flex: 1; padding: 40px; background: #f0fdf4; border-radius: 20px; border: 2px solid var(--accent-green);">
+                        <h1 style="color: var(--accent-green);">+79%</h1>
+                        <p style="font-size: 24px; margin-top: 10px;">Doanh số tiềm năng</p>
+                        <p style="margin-top: 20px;">Website dễ dùng (Usability tốt) giúp khách hàng tìm kiếm và mua hàng nhanh hơn.</p>
+                    </div>
+                    <div style="flex: 1; padding: 40px; background: #fff5f5; border-radius: 20px; border: 2px solid var(--accent-red);">
+                        <h1 style="color: var(--accent-red);">Mất khách</h1>
+                        <p style="font-size: 24px; margin-top: 10px;">Rủi ro cao</p>
+                        <p style="margin-top: 20px;">Website khó dùng khiến khách hàng rời bỏ ngay lập tức.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Kết luận Chương 6</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div style="display: flex; justify-content: center; align-items: center;">
+                        <div style="font-size: 150px;">🎯</div>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <ul style="font-size: 24px; line-height: 2;">
+                            <li>✅ <strong>Accessibility + Usability:</strong> Cả hai đều quan trọng như nhau.</li>
+                            <li>✅ <strong>Vẻ đẹp chưa đủ:</strong> Website đẹp thôi chưa đủ, cần phải hoạt động tốt.</li>
+                            <li>✅ <strong>Inclusive Design:</strong> Cần thiết kế cho mọi người (bao gồm người khuyết tật).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">07</p>
+                    <h2 style="margin-top: -80px;">THỰC NGHIỆM GIAI ĐOẠN 2</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 7:<br>ICT & Internet</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>7.1 Giới thiệu.</li>
+                        <li>7.2 Phương pháp nghiên cứu.</li>
+                        <li>7.3 Kết quả: Áp dụng ICT, Sử dụng Internet, Lưu trữ Web.</li>
+                        <li>7.4 Kết luận.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.1 Giới thiệu</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-red);">
+                        <strong style="font-size: 24px;">Du lịch Châu Phi</strong>
+                        <p style="margin-top: 15px;">Là động lực tăng trưởng kinh tế chính.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-orange);">
+                        <strong style="font-size: 24px;">Hạn chế chính</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Marketing yếu.</li>
+                            <li>Nhận thức tiêu cực của du khách về điểm đến.</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-blue);">
+                        <strong style="font-size: 24px;">Vai trò ICT</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Nâng cao chất lượng dịch vụ.</li>
+                            <li>Giảm chi phí.</li>
+                            <li>Mở rộng thị trường quốc tế.</li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 30px;">
+                    <strong>Mục tiêu:</strong> Đánh giá mức độ áp dụng ICT/TMĐT và xu hướng công nghệ.
+                </p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.2 Phương pháp nghiên cứu</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Mẫu khảo sát</strong>
+                        <ul style="margin-top: 15px;">
+                            <li><strong>336</strong> tổ chức du lịch.</li>
+                            <li>Quốc gia: Nam Phi, Kenya, Zimbabwe, Uganda.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Công cụ</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Bảng hỏi Online.</li>
+                            <li>Bảng hỏi in (World Tourism Market 2004).</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Người trả lời</strong>
+                        <p style="margin-top: 15px;">Những người phụ trách ICT trong các tổ chức du lịch.</p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-top: 30px; background: #fff;">
+                    <strong>Thông tin thu thập:</strong> Vị trí địa lý, Xu hướng sử dụng ICT, Đánh giá ảnh hưởng và Mức độ cung cấp dịch vụ.
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.3.1 Mức độ Áp dụng ICT</h2>
+            <div class="anim grid-2">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-green);">Đã và Đang sử dụng</h3>
+                    <div style="font-size: 80px; font-weight: bold; color: var(--text-primary); margin: 10px 0;">277</div>
+                    <p>trên tổng số 336 tổ chức.</p>
+                    <p style="margin-top: 20px; font-weight: bold;">Tập trung tại:</p>
+                    <ul>
+                        <li>Nam Phi.</li>
+                        <li>Khu vực đô thị.</li>
+                    </ul>
+                </div>
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card); opacity: 0.7;">
+                    <h3 style="color: var(--accent-orange);">Chưa sử dụng</h3>
+                    <p style="margin-top: 20px;">Tập trung ở <strong>nông thôn</strong>.</p>
+                    <p>Tuy nhiên, đa số đều có kế hoạch áp dụng trong tương lai gần.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.3.2 & 7.3.3 Sử dụng ICT & Internet</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">✅</div>
+                        <strong>Sử dụng Phổ biến</strong>
+                        <ul style="text-align: left; margin-top: 10px;">
+                            <li>Email.</li>
+                            <li>Internet.</li>
+                            <li>Hành chính, kế toán.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">❌</div>
+                        <strong>Ít sử dụng</strong>
+                        <ul style="text-align: left; margin-top: 10px;">
+                            <li>LAN (Local Area Network).</li>
+                            <li>Intranet (Mạng nội bộ).</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">🔍</div>
+                        <strong>Mục đích Internet</strong>
+                        <ul style="text-align: left; margin-top: 10px;">
+                            <li>Tìm kiếm thông tin.</li>
+                            <li>Theo dõi thị trường.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.3.4 Lưu trữ Website</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0; background: #fff; border-left-color: var(--accent-blue);">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Có Website</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Gần <strong>2/3</strong> tổ chức có website do ISP lưu trữ.</li>
+                            <li>Số còn lại: Đang có kế hoạch xây dựng (55% dự định dùng ISP).</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: #fff; border-left-color: var(--accent-red);">
+                        <strong style="font-size: 24px; color: var(--accent-red);">Không có</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Chỉ có <strong>4 tổ chức</strong> (ở nông thôn).</li>
+                            <li>Hoàn toàn không có kế hoạch phát triển.</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: #fff; border-left-color: var(--accent-purple);">
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Nhận thức</strong>
+                        <p style="margin-top: 15px;">Có nhận thức cao về vai trò website, nhưng <strong>triển khai còn chậm</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.3.5 Website & TMĐT</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 28px;">Hiện trạng Website</strong>
+                        <ul style="margin-top: 15px; font-size: 24px;">
+                            <li>2/3 tổ chức đã có website.</li>
+                            <li>Chức năng chính: <strong>Chủ yếu cung cấp thông tin</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left; border: 2px solid var(--accent-red);">
+                        <strong style="font-size: 28px;">Thương mại điện tử</strong>
+                        <ul style="margin-top: 15px; font-size: 24px;">
+                            <li>Đặt chỗ trực tuyến: Khá phổ biến.</li>
+                            <li>Thanh toán Online: Chỉ <strong>16%</strong>.</li>
+                            <li>Cá nhân hóa khách hàng: <strong>Rất thấp</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>7.4 Kết luận Chương 7</h2>
+            <div class="anim">
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--accent-blue); font-size: 24px;">ICT & Internet</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Phát triển rõ rệt.</li>
+                            <li>Thu hẹp khoảng cách số.</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong style="color: var(--accent-orange); font-size: 24px;">TMĐT</strong>
+                        <p style="margin-top: 15px;">Chưa được khai thác hiệu quả.</p>
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow-card); border-top: 5px solid var(--accent-green);">
+                        <strong style="color: var(--accent-green); font-size: 24px;">Khuyến nghị</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Phát triển website giao dịch.</li>
+                            <li>Tăng thanh toán Online & eCRM.</li>
+                            <li>Cải thiện chính sách bảo mật.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">08</p>
+                    <h2 style="margin-top: -80px;">RÀO CẢN</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 8:<br>Các rào cản TMĐT</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Chủ đề:</strong> Các rào cản thương mại điện tử đối với các tổ chức du lịch Châu Phi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.1 Giới thiệu Chương</h2>
+            <div class="anim">
+                <p>TMĐT là xu hướng tất yếu, nhưng việc ứng dụng tại Châu Phi còn nhiều khó khăn.</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left; border-top: 4px solid var(--accent-green);">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Vai trò của TMĐT</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Tiếp cận khách hàng quốc tế.</li>
+                            <li>Giảm chi phí giao dịch.</li>
+                            <li>Tăng tốc độ phục vụ.</li>
+                            <li>Nâng cao năng lực cạnh tranh.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left; border-top: 4px solid var(--accent-blue);">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Mục tiêu chương</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Xác định các rào cản chính.</li>
+                            <li>Phân tích nguyên nhân.</li>
+                            <li>So sánh website mức 1 và mức 2.</li>
+                            <li>Đề xuất hướng cải thiện.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.2 Phương pháp Nghiên cứu</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: white;">
+                    <strong style="font-size: 24px; color: var(--accent-red);">Phương pháp chọn mẫu</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Khảo sát <strong>554 trang web</strong> các hãng du lịch.</li>
+                        <li>Tại: Nam Phi, Kenya, Zimbabwe, Uganda.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fff5f5; border-left-color: var(--accent-red);">
+                    <strong style="font-size: 24px; color: var(--accent-red);">Công cụ sử dụng</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Có bản in và bản web.</li>
+                        <li>Chia thành 2 loại để thu thập dữ liệu:
+                            <ol style="margin-left: 20px; margin-top: 10px;">
+                                <li>Tổ chức chỉ cung cấp thông tin (Level 1).</li>
+                                <li>Tổ chức có tính năng tương tác hạn chế (Level 2).</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3 Các Rào cản Thương mại điện tử</h2>
+            <div class="anim">
+                <p style="text-align: center; margin-bottom: 40px; font-size: 24px;">
+                    Các yếu tố tác động trực tiếp đến khả năng triển khai và hiệu quả của TMĐT được chia thành 5 nhóm:
+                </p>
+                <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 30px;">
+                    <div style="width: 250px; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🏢</div>
+                        <strong>Tổ chức quản lý</strong>
+                    </div>
+                    <div style="width: 250px; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">💰</div>
+                        <strong>Tài chính</strong>
+                    </div>
+                    <div style="width: 250px; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">💻</div>
+                        <strong>Công nghệ</strong>
+                    </div>
+                    <div style="width: 250px; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); text-align: center;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🧠</div>
+                        <strong>Hành vi con người</strong>
+                    </div>
+                    <div style="width: 250px; padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); text-align: center; border: 2px solid var(--accent-red);">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🔒</div>
+                        <strong style="color: var(--accent-red);">An ninh - Pháp lý</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3.1 Rào cản Tổ chức</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-purple);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Không có chiến lược TMĐT rõ ràng.</li>
+                        <li>Thiếu bộ phận phụ trách CNTT.</li>
+                        <li>Cơ cấu tổ chức chưa phù hợp.</li>
+                        <li>Ngại thay đổi mô hình kinh doanh.</li>
+                        <li>Hậu cần và quy trình yếu.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-purple);">
+                    <strong style="color: var(--accent-purple);">Phân tích</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Lãnh đạo chưa ưu tiên TMĐT.</li>
+                        <li>Quyết định đầu tư chậm.</li>
+                        <li>Thiếu phối hợp giữa các bộ phận.</li>
+                        <li>Hoạt động online chưa đồng bộ với offline.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3.2 Rào cản Tài chính</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-orange);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Chi phí xây dựng website lớn.</li>
+                        <li>Chi phí bảo trì, bảo mật cao.</li>
+                        <li>Đào tạo nhân viên tốn kém.</li>
+                        <li>Doanh thu online chưa ổn định.</li>
+                        <li>Rủi ro khi đầu tư công nghệ.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-orange);">
+                    <strong style="color: var(--accent-orange);">Phân tích</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Doanh nghiệp nhỏ thiếu vốn.</li>
+                        <li>Khó thu hồi chi phí ban đầu.</li>
+                        <li>Ngại đầu tư khi thị trường chưa chắc chắn.</li>
+                        <li>Phụ thuộc nhiều vào khách truyền thống.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3.3 Rào cản Công nghệ</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-blue);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Không tích hợp thanh toán trực tuyến.</li>
+                        <li>Hạ tầng ICT yếu.</li>
+                        <li>Internet chậm, thiếu ổn định.</li>
+                        <li>Thiếu phần mềm quản lý.</li>
+                        <li>Thiếu hỗ trợ kỹ thuật.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-blue);">
+                    <strong style="color: var(--accent-blue);">Phân tích</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Website hoạt động kém hiệu quả.</li>
+                        <li>Giao diện khó sử dụng.</li>
+                        <li>Dễ lỗi khi giao dịch.</li>
+                        <li>Khách hàng mất niềm tin.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3.4 Rào cản Hành vi</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-green);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Quản lý chưa ủng hộ TMĐT.</li>
+                        <li>Nhân viên ngại học công nghệ.</li>
+                        <li>Thiếu kỹ năng số.</li>
+                        <li>Nhân sự thường xuyên thay đổi.</li>
+                        <li>Ngại rủi ro khi đổi mới.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-green);">
+                    <strong style="color: var(--accent-green);">Phân tích</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Tâm lý sợ thất bại.</li>
+                        <li>Ngại thay đổi thói quen làm việc.</li>
+                        <li>Thiếu động lực học tập.</li>
+                        <li>Thiếu văn hóa số trong tổ chức.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.3.5 Rào cản An ninh & Pháp lý</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-red);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Thanh toán online chưa an toàn.</li>
+                        <li>Nguy cơ mất dữ liệu khách hàng.</li>
+                        <li>Dễ bị tấn công mạng.</li>
+                        <li>Thiếu luật TMĐT rõ ràng.</li>
+                        <li>Khách hàng thiếu niềm tin.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-red);">
+                    <strong style="color: var(--accent-red);">Phân tích</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Hệ thống bảo mật yếu.</li>
+                        <li>Chưa có cơ chế bảo vệ người tiêu dùng.</li>
+                        <li>Thiếu chuẩn pháp lý quốc tế.</li>
+                        <li>Ảnh hưởng quyết định mua của khách.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.4 So sánh theo loại Website</h2>
+            <div class="anim grid-2">
+                <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--text-secondary);">Website Mức 1</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Chủ yếu cung cấp thông tin.</li>
+                        <li>Ít chức năng giao dịch.</li>
+                        <li>Độ tin cậy thấp.</li>
+                        <li>Bảo mật yếu.</li>
+                        <li>Khó thu hút khách quốc tế.</li>
+                    </ul>
+                </div>
+                <div style="padding: 30px; background: white; border-radius: 16px; box-shadow: var(--shadow-card); border: 2px solid var(--accent-blue);">
+                    <h3 style="color: var(--accent-blue);">Website Mức 2</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Có đặt tour, thanh toán.</li>
+                        <li>Áp lực bảo mật cao.</li>
+                        <li>Chi phí vận hành lớn.</li>
+                        <li>Cần nhân lực CNTT.</li>
+                        <li>Rủi ro đầu tư cao.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-box" style="margin-top: 30px; text-align: center;">
+                "Website mức 2 đối mặt với rào cản kỹ thuật và yêu cầu đầu tư lớn hơn. Cả hai đều chịu tác động mạnh từ vấn đề an ninh."
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.5 Nhu cầu Đào tạo</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-purple);">Nội dung Đào tạo</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>An ninh thông tin.</li>
+                        <li>Quản trị website.</li>
+                        <li>Thiết kế giao diện.</li>
+                        <li>Chiến lược TMĐT.</li>
+                        <li>Phần mềm kinh doanh.</li>
+                    </ul>
+                </div>
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-green);">Vai trò</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Nâng cao năng lực doanh nghiệp.</li>
+                        <li>Tăng hiệu quả TMĐT.</li>
+                        <li>Giảm rủi ro vận hành.</li>
+                        <li>Tăng khả năng cạnh tranh.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>8.6 Kết luận Chương 8</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h3 style="color: var(--accent-blue);">Kết luận</h3>
+                    <ul>
+                        <li>TMĐT rất cần cho du lịch.</li>
+                        <li>Châu Phi còn nhiều rào cản.</li>
+                        <li><strong>An ninh</strong> là vấn đề lớn nhất.</li>
+                        <li>Cần kết hợp công nghệ - con người - pháp lý.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-orange);">
+                    <strong>Kiến nghị:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Đầu tư hạ tầng ICT.</li>
+                        <li>Hoàn thiện pháp luật TMĐT.</li>
+                        <li>Đào tạo nhân lực số.</li>
+                        <li>Khuyến khích doanh nghiệp đổi mới.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">09</p>
+                    <h2 style="margin-top: -80px;">GIẢI PHÁP</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 9:<br>Vượt qua rào cản</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Chủ đề:</strong> Các biện pháp vượt qua rào cản đối với thương mại điện tử của các tổ chức du lịch Châu Phi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.1 Giới thiệu Chương</h2>
+            <div class="anim">
+                <p>Giới thiệu các rào cản chính và cách các tổ chức du lịch đã vượt qua để xây dựng website TMĐT đầy đủ chức năng.</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Bối cảnh</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>TMĐT phát triển nhanh nhưng tỷ trọng còn thấp.</li>
+                            <li>Doanh nghiệp vẫn gặp nhiều rào cản.</li>
+                            <li>Cần nghiên cứu giải pháp thực tế.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left; border-top: 4px solid var(--accent-orange);">
+                        <strong style="font-size: 24px; color: var(--accent-orange);">Mục tiêu chương</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Tìm hiểu tổ chức "Thành công" (Website đầy đủ).</li>
+                            <li>Phân tích cách vượt rào cản (Tổ chức, Tài chính, Công nghệ...).</li>
+                            <li>Xác định kế hoạch tiếp theo.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.2 Cuộc khảo sát (Level 3)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="font-size: 24px;">Đối tượng</strong>
+                    <p style="margin-top: 15px;">Khảo sát các tổ chức có <strong>Website TMĐT đầy đủ (Cấp 3)</strong>.</p>
+                    <p>Thu thập kinh nghiệm thực tế từ doanh nghiệp đã triển khai thành công.</p>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-blue);">
+                    <strong style="font-size: 24px;">Mục đích</strong>
+                    <p style="margin-top: 15px;">Xây dựng giải pháp phù hợp với bối cảnh đặc thù của Châu Phi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.2.1 Phương pháp lấy mẫu</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-purple);">Dữ liệu</h3>
+                        <ul style="margin-top: 15px; font-size: 24px;">
+                            <li>Thu thập dữ liệu từ <strong>17/25</strong> tổ chức.</li>
+                            <li>Tỷ lệ phản hồi: <strong>68%</strong>.</li>
+                        </ul>
+                    </div>
+                    <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                        <h3 style="color: var(--accent-blue);">Thành phần</h3>
+                        <ul style="margin-top: 15px; font-size: 24px;">
+                            <li>Hãng hàng không, Khách sạn, Nhà nghỉ, Công ty tour.</li>
+                            <li><strong>15 tổ chức ở Nam Phi.</strong></li>
+                            <li><strong>2 tổ chức ở Kenya.</strong></li>
+                            <li>(Zimbabwe và Uganda không có website TMĐT đầy đủ).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.2.2 Công cụ sử dụng</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px;">Hình thức</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Sử dụng bảng câu hỏi khảo sát.</li>
+                            <li>Gửi trực tiếp (Nam Phi) hoặc Email (Kenya).</li>
+                            <li>Người nhận: Bộ phận CNTT hoặc TMĐT.</li>
+                        </ul>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px;">Nội dung (4 Phần)</strong>
+                        <ol style="margin-top: 15px; margin-left: 20px;">
+                            <li>Thông tin tổ chức.</li>
+                            <li>Kết nối Internet.</li>
+                            <li>Rào cản TMĐT.</li>
+                            <li>Nhu cầu đào tạo.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.2.3 Xác định cách thức vượt rào cản</h2>
+            <div class="anim">
+                <p>Loại bỏ các câu hỏi không phù hợp, chỉ giữ lại rào cản thực tế với Website Cấp 3:</p>
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">Tổ chức</div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">Tài chính</div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">Công nghệ</div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card);">Hành vi</div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: var(--shadow-card); color: var(--accent-red); font-weight: bold;">An ninh - Pháp lý</div>
+                </div>
+                <p style="text-align: center; margin-top: 30px;">Doanh nghiệp mô tả cụ thể cách họ <strong>đã</strong> hoặc <strong>sẽ</strong> vượt qua.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.3 Các phát hiện chính</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div class="info-box" style="margin: 0; background: #fff;">
+                        <strong style="font-size: 24px; color: var(--accent-teal);">Phân tích 17 tổ chức</strong>
+                        <p style="margin-top: 15px;">Dữ liệu được đánh giá dựa trên các tiêu chí:</p>
+                        <ul style="margin-top: 10px;">
+                            <li>Loại hình tổ chức.</li>
+                            <li>Vị trí địa lý.</li>
+                            <li>Kết nối Internet.</li>
+                            <li>Nhóm rào cản TMĐT.</li>
+                        </ul>
+                    </div>
+                    <div style="display: flex; justify-content: center; align-items: center;">
+                        <div style="font-size: 120px;">📊</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.1 Vị trí & Loại hình tổ chức</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Cơ cấu</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Khoảng <strong>70%</strong> là Khách sạn, Nhà nghỉ.</li>
+                        <li>Dưới 20% là Công ty Tour.</li>
+                        <li>Khoảng 10% là Tổ chức quốc gia.</li>
+                        <li>Không có công ty thuê xe tham gia.</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: var(--accent-orange); font-weight: bold;">👉 Ngành lưu trú dẫn đầu TMĐT.</p>
+                </div>
+                <div class="member-card" style="background: white; text-align: center; display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 80px;">🏨</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.2 Bối cảnh Địa lý</h2>
+            <div class="anim grid-2">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-blue);">Phân bố</h3>
+                    <ul style="margin-top: 20px; font-size: 24px;">
+                        <li>Hơn <strong>80%</strong> tổ chức ở Đô thị.</li>
+                        <li>Toàn bộ công ty tour và tổ chức quốc gia ở thành thị.</li>
+                        <li>17% khách sạn ở bán thành thị.</li>
+                        <li><strong>Không có ở nông thôn.</strong></li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-blue);">
+                    <strong style="font-size: 24px;">Kết luận</strong>
+                    <p style="margin-top: 15px;">TMĐT tập trung mạnh mẽ ở nơi có hạ tầng tốt (Thành thị).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.3 Kết nối Internet</h2>
+            <div class="anim">
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0; background: #fff;">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Băng thông rộng</strong>
+                        <p style="margin-top: 15px;"><strong>100%</strong> tổ chức thành công đều sử dụng Internet băng thông rộng.</p>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-green);">
+                        <strong style="font-size: 24px;">Đa dạng hóa</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Nhiều tổ chức dùng nhiều loại kết nối để dự phòng.</li>
+                            <li>Không dây (Wireless) là phổ biến thứ hai.</li>
+                            <li>Mục tiêu: Đảm bảo hoạt động TMĐT liên tục.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.4 Rào cản Tổ chức & Giải pháp</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff5f5; border-left-color: var(--accent-purple);">
+                    <strong style="color: var(--accent-purple);">Rào cản</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Chủ yếu gặp ở công ty nhỏ.</li>
+                        <li>Thiếu kiến thức kỹ thuật.</li>
+                        <li>Chi phí gián tiếp.</li>
+                        <li>Thay đổi hoạt động kinh doanh.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #f0fdf4; border-left-color: var(--accent-green);">
+                    <strong style="color: var(--accent-green);">Cách vượt qua</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Thuê tư vấn.</li>
+                        <li>Dùng nhà cung cấp TMĐT.</li>
+                        <li>Xây dựng chiến lược TMĐT bài bản.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.5 Rào cản Tài chính & Giải pháp</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-orange);">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Tập trung ở công ty lữ hành nhỏ.</li>
+                        <li>Liên quan chi phí và rủi ro.</li>
+                        <li>(Lưu ý: Không còn tổ chức lớn nào gặp rào cản này).</li>
+                    </ul>
+                </div>
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px; color: var(--accent-blue);">Cách vượt qua</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Vay ngân hàng.</li>
+                        <li>Tính ROI (Hoàn vốn đầu tư).</li>
+                        <li>Phân tích rủi ro đầu tư kỹ lưỡng.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.6 Rào cản Công nghệ & Giải pháp</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="color: var(--accent-red);">Rào cản</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Phổ biến nhất trong các loại rào cản.</li>
+                        <li>Công ty nhỏ thiếu nguồn lực kỹ thuật.</li>
+                        <li>Hệ thống tài chính chưa hỗ trợ thanh toán online tốt.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-blue);">
+                    <strong style="color: var(--accent-blue);">Cách vượt qua</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Lập bộ phận TMĐT chuyên trách.</li>
+                        <li>Thuê ngoài (Outsource) thanh toán.</li>
+                        <li>Khắc phục hỗ trợ kỹ thuật online.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.7 Rào cản Hành vi & Giải pháp</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Rào cản</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Nhân viên được đào tạo xong thường nghỉ việc.</li>
+                        <li>Thiếu cam kết từ quản lý.</li>
+                    </ul>
+                </div>
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Cách vượt qua</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Tăng lương để giữ người.</li>
+                        <li>Cho quản lý tham gia trực tiếp dự án.</li>
+                        <li>Đào tạo kỹ năng mới liên tục.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.8 Rào cản An ninh - Pháp lý & Giải pháp</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff5f5; border-left-color: var(--accent-red);">
+                    <strong style="color: var(--accent-red);">Rào cản (Cao nhất)</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Tỷ lệ chưa vượt qua cao nhất.</li>
+                        <li>Thiếu niềm tin vào thanh toán online.</li>
+                        <li>Một số quốc gia thiếu luật TMĐT.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #f0fdf4; border-left-color: var(--accent-green);">
+                    <strong style="color: var(--accent-green);">Cách vượt qua</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>Sử dụng SSL, SET, Mã hóa.</li>
+                        <li>Dùng Proxy, Antivirus.</li>
+                        <li><strong>Thuê ngoài cổng thanh toán uy tín.</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.4.9 Nhu cầu Đào tạo</h2>
+            <div class="anim grid-2">
+                <div>
+                    <p style="font-size: 24px;">Đào tạo giúp doanh nghiệp vượt rào cản bằng cách nâng cao kỹ năng an ninh, quản trị website và chiến lược số.</p>
+                    <div class="info-box" style="margin-top: 30px; background: white;">
+                        <strong>Nhu cầu cao nhất:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li>1. An ninh thông tin.</li>
+                            <li>2. Chiến lược Internet.</li>
+                            <li>3. Cơ hội TMĐT.</li>
+                            <li>4. Kết hợp Kỹ thuật & Quản lý.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card);">
+                    <h3 style="color: var(--accent-orange);">Vai trò</h3>
+                    <ul style="margin-top: 15px;">
+                        <li>Nâng cao năng lực doanh nghiệp.</li>
+                        <li>Tăng hiệu quả TMĐT.</li>
+                        <li>Giảm rủi ro vận hành.</li>
+                        <li>Tăng khả năng cạnh tranh.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>9.5 Kết luận Chương 9</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fff;">
+                    <strong style="font-size: 24px; color: var(--accent-blue);">Kết luận</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>TMĐT thúc đẩy phát triển du lịch Châu Phi.</li>
+                        <li>Vẫn tồn tại rào cản công nghệ, tài chính, an ninh.</li>
+                        <li>Nam Phi là quốc gia tiên phong.</li>
+                    </ul>
+                </div>
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-purple);">
+                    <strong style="font-size: 24px; color: var(--accent-purple);">Kiến nghị</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Xây dựng chiến lược TMĐT dài hạn.</li>
+                        <li>Đầu tư hạ tầng và thanh toán trực tuyến.</li>
+                        <li>Tăng cường bảo mật và đào tạo nhân lực.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">10</p>
+                    <h2 style="margin-top: -80px;">HƯỚNG DẪN THỰC HÀNH</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 10:<br>Khuyến nghị triển khai</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Guidelines:</strong></p>
+                    <ul>
+                        <li>Lộ trình 3 giai đoạn (Stages of Growth).</li>
+                        <li>Cẩm nang "Cầm tay chỉ việc" cho SMEs.</li>
+                        <li>Checklist cho Nội dung, Tương tác và Giao dịch.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.1 Mục tiêu của Hướng dẫn</h2>
+            <div class="anim">
+                <div class="grid-2">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Mục đích</strong>
+                        <p style="margin-top: 15px;">Cung cấp lộ trình từng bước để chuyển đổi từ mô hình truyền thống sang TMĐT thành công, giảm thiểu rủi ro thử nghiệm sai.</p>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-orange);">Cách tiếp cận</strong>
+                        <p style="margin-top: 15px;">Chia lộ trình thành <strong>3 Giai đoạn phát triển</strong>, phù hợp với năng lực tài chính và kỹ thuật của từng doanh nghiệp.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.1 Tổng quan Lộ trình</h2>
+            <div class="anim flex-center">
+                <p style="font-size: 24px;">Không cần nhảy cóc, hãy đi từng bước vững chắc:</p>
+                <div class="grid-3" style="margin-top: 50px; width: 100%;">
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; box-shadow: var(--shadow-card); opacity: 0.6;">
+                        <h1 style="color: var(--text-secondary);">GĐ 1</h1>
+                        <h3>Hiện diện</h3>
+                        <p>Presence</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; box-shadow: var(--shadow-card); opacity: 0.8;">
+                        <h1 style="color: var(--text-secondary);">GĐ 2</h1>
+                        <h3>Tương tác</h3>
+                        <p>Interaction</p>
+                    </div>
+                    <div style="background: white; padding: 40px 20px; border-radius: 16px; box-shadow: var(--shadow-card); border: 4px solid var(--accent-blue); transform: scale(1.1);">
+                        <h1 style="color: var(--accent-blue);">GĐ 3</h1>
+                        <h3 style="color: var(--accent-blue);">Giao dịch</h3>
+                        <p>Transaction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <h2>10.2 Giai đoạn 1: Thiết lập sự hiện diện</h2>
+            <div class="anim">
+                <h1>Webware, not Brochureware</h1>
+                <p>Ngay cả khi chỉ cung cấp thông tin, website cần phải chuyên nghiệp.</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0;">
+                        <strong style="font-size: 24px;">Tên miền (Domain)</strong>
+                        <p style="margin-top: 10px;">Sở hữu tên miền riêng (ví dụ: .com hoặc .co.za). Tránh tuyệt đối tên miền miễn phí (geocities, tripod).</p>
+                    </div>
+                    <div class="info-box" style="margin: 0; border-left-color: var(--accent-purple);">
+                        <strong style="font-size: 24px;">Hosting</strong>
+                        <p style="margin-top: 10px;">Chọn máy chủ tại thị trường mục tiêu (Mỹ/Âu) để tăng tốc độ tải trang.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.2 Nội dung cần thiết (Giai đoạn 1)</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1>Thông tin là Vàng</h1>
+                    <p>Phải trả lời được mọi câu hỏi của khách hàng trước khi họ kịp hỏi.</p>
+                    <ul style="margin-top: 30px; font-size: 24px;">
+                        <li>✅ <strong>Giá cả:</strong> Cập nhật theo mùa.</li>
+                        <li>✅ <strong>Chính sách:</strong> Hủy tour, hoàn tiền rõ ràng.</li>
+                        <li>✅ <strong>Y tế:</strong> Cảnh báo sốt rét, tiêm chủng.</li>
+                        <li>✅ <strong>Hình ảnh:</strong> Chất lượng cao, có Alt-text.</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    <div style="padding: 40px; background: white; border-radius: 20px; box-shadow: var(--shadow-card); width: 80%;">
+                        <div style="height: 20px; background: #eee; margin-bottom: 20px; border-radius: 10px;"></div>
+                        <div style="height: 20px; background: #eee; margin-bottom: 20px; border-radius: 10px; width: 80%;"></div>
+                        <div style="height: 200px; background: #f0f8ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-blue);">ẢNH ĐẸP</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.3 Giai đoạn 2: Tăng cường Tương tác</h2>
+            <div class="anim">
+                <h1>Từ Người xem ➔ Khách hàng</h1>
+                <p>Mục tiêu là thu thập dữ liệu (Data Capture) và xây dựng hội thoại.</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white;">
+                        <strong>Enquiry Form</strong>
+                        <p>Biểu mẫu có xác thực trường tin (Validation) để tránh lỗi.</p>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <strong>Auto-responder</strong>
+                        <p>Email tự động xác nhận: "Chúng tôi đã nhận được yêu cầu và sẽ trả lời trong 24h".</p>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <strong>Newsletter</strong>
+                        <p>Mời khách đăng ký nhận tin khuyến mãi (Opt-in).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.3 Chiến lược eCRM (Giai đoạn 2)</h2>
+            <div class="anim grid-2">
+                <div class="info-box" style="margin: 0; background: #fbfbfd; border-left-color: var(--accent-green);">
+                    <strong style="color: var(--accent-green); font-size: 28px;">Nuôi dưỡng (Nurturing)</strong>
+                    <p style="margin-top: 15px;">Không để khách hàng "một đi không trở lại".</p>
+                    <ul style="margin-top: 15px;">
+                        <li><strong>Cơ sở dữ liệu:</strong> Lưu trữ mọi email vào file Excel/CRM.</li>
+                        <li><strong>Cá nhân hóa:</strong> Ghi nhớ sở thích (ăn chay, thích ngắm chim) cho lần sau.</li>
+                    </ul>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <div style="font-size: 100px;">🌱</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.4 Giai đoạn 3: TMĐT Toàn diện</h2>
+            <div class="anim">
+                <h1>Khép kín quy trình</h1>
+                <p>Dành cho doanh nghiệp đã vững vàng và có ngân sách.</p>
+                
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div style="padding: 30px; border: 2px solid var(--accent-blue); border-radius: 16px;">
+                        <h3 style="color: var(--accent-blue);">Yêu cầu Kỹ thuật</h3>
+                        <ul style="margin-top: 15px;">
+                            <li>Cơ sở dữ liệu thời gian thực (Real-time Availability).</li>
+                            <li>Giao thức bảo mật SSL (https://).</li>
+                            <li>Hiển thị chứng chỉ bảo mật (VeriSign/Thawte) để khách yên tâm.</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 30px; background: #f0fdf4; border-radius: 16px;">
+                        <h3 style="color: var(--accent-green);">Lợi ích</h3>
+                        <p style="margin-top: 15px;">Tiền về tài khoản ngay lập tức. Giảm thiểu rủi ro khách hủy phút chót (No-show).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.4 Giải pháp Thanh toán (Châu Phi)</h2>
+            <div class="anim grid-2">
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Phương án A: Trung gian (PSP)</strong>
+                    <p style="margin-top: 10px;">Sử dụng <strong>2Checkout</strong> hoặc <strong>WorldPay</strong>.</p>
+                    <p style="color: var(--text-secondary); margin-top: 10px;"><em>Chấp nhận phí cao (5%) nhưng dễ đăng ký.</em></p>
+                </div>
+                <div class="member-card" style="background: white; text-align: left;">
+                    <strong style="font-size: 24px;">Phương án B: Offshore</strong>
+                    <p style="margin-top: 10px;">Mở tài khoản tại Nam Phi hoặc Châu Âu.</p>
+                    <p style="color: var(--text-secondary); margin-top: 10px;"><em>Cần pháp lý phức tạp nhưng ổn định lâu dài.</em></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.5 Hướng dẫn Chiến lược: Cam kết Lãnh đạo</h2>
+            <div class="anim flex-center">
+                <h1 style="font-size: 80px; color: var(--accent-red);">Top-down Approach</h1>
+                <p style="font-size: 32px; text-align: center;">TMĐT không thể thành công nếu chỉ nỗ lực từ dưới lên.</p>
+                
+                <div class="info-box" style="margin-top: 40px; border-left-color: var(--accent-red);">
+                    <strong>Vai trò CEO:</strong>
+                    <p style="margin-top: 10px;">Phải là người đầu tiên sử dụng email công ty. Duyệt ngân sách IT như khoản <strong>đầu tư chiến lược</strong>, không phải chi phí văn phòng phẩm.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.6 Tiếp thị Nội bộ (Internal Marketing)</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1>Bán ý tưởng cho nhân viên</h1>
+                    <p style="font-size: 32px; font-style: italic; color: var(--text-secondary);">
+                        "Khách hàng bên ngoài sẽ không hài lòng nếu khách hàng bên trong (nhân viên) không hiểu hệ thống."
+                    </p>
+                </div>
+                <div class="grid-2" style="gap: 20px;">
+                    <div style="background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>Đào tạo chéo</strong>
+                        <p>IT đi tour, HDV học trả lời email.</p>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 16px; box-shadow: var(--shadow-card);">
+                        <strong>Trấn an</strong>
+                        <p>Giải thích: "Web không cướp việc, nó giúp bạn làm tốt hơn".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.7 Hướng dẫn: Xây dựng Niềm tin (Trust)</h2>
+            <div class="anim">
+                <p>Làm sao để khách Mỹ dám chuyển $5000 cho công ty lạ ở Châu Phi?</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="color: var(--accent-blue);">Yếu tố Hữu hình</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Địa chỉ văn phòng vật lý rõ ràng.</li>
+                            <li>Số điện thoại cố định (Landline).</li>
+                            <li>Ảnh thật của đội ngũ nhân viên.</li>
+                        </ul>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: white; border-left-color: var(--accent-orange);">
+                        <strong style="color: var(--accent-orange);">Yếu tố Xác thực</strong>
+                        <ul style="margin-top: 15px;">
+                            <li>Logo thành viên hiệp hội du lịch.</li>
+                            <li>Lời chứng thực (Testimonials) có thể kiểm chứng.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>10.8 Hướng dẫn: Bảo trì (Maintenance)</h2>
+            <div class="anim flex-center">
+                <h1 style="font-size: 80px;">Quy tắc "Làm vườn"</h1>
+                <p style="font-size: 32px; color: var(--text-secondary);">Website giống như khu vườn, cần chăm sóc hàng ngày.</p>
+                
+                <div class="grid-4" style="margin-top: 50px; width: 100%; text-align: center;">
+                    <div>
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Hàng ngày</strong>
+                        <p>Check email</p>
+                    </div>
+                    <div>
+                        <strong style="font-size: 24px; color: var(--accent-green);">Hàng tuần</strong>
+                        <p>Tin tức mới</p>
+                    </div>
+                    <div>
+                        <strong style="font-size: 24px; color: var(--accent-orange);">Hàng tháng</strong>
+                        <p>Phân tích Log</p>
+                    </div>
+                    <div>
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Hàng quý</strong>
+                        <p>Cập nhật giá</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 class="anim" style="font-size: 120px; color: rgba(0,0,0,0.1);">END CH 10</h1>
+                <h2 class="anim" style="color: var(--text-primary); margin-top: -80px;">Kết thúc Chương 10</h2>
+                <p class="anim" style="margin-top: 40px;">Tiếp theo: Chương 11 - Kết luận & Hướng nghiên cứu tương lai.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="grid-2">
+                <div class="anim">
+                    <p style="font-size: 150px; font-weight: 900; color: rgba(0,0,0,0.05); line-height: 1;">11</p>
+                    <h2 style="margin-top: -80px;">TỔNG KẾT</h2>
+                    <h1 style="font-size: 80px; color: var(--text-primary);">Chương 11:<br>Kết luận & Tương lai</h1>
+                </div>
+                <div class="anim info-box" style="background: #fbfbfd;">
+                    <p><strong>Nội dung chính:</strong></p>
+                    <ul>
+                        <li>Tóm tắt toàn bộ hành trình nghiên cứu.</li>
+                        <li>Đóng góp về Lý thuyết & Thực tiễn.</li>
+                        <li>Đề xuất hướng nghiên cứu mới (Mobile, Social Media).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <h2>11.1 Tóm tắt các phát hiện chính</h2>
+            <div class="anim">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="color: var(--accent-teal);">Hạ tầng KHÔNG phải là rào cản</h1>
+                </div>
+                <div class="grid-2">
+                    <div class="info-box" style="margin: 0; opacity: 0.6;">
+                        <strong>Giả thuyết ban đầu</strong>
+                        <p style="margin-top: 10px;">Châu Phi thất bại vì thiếu máy tính và đường truyền Internet.</p>
+                    </div>
+                    <div class="info-box" style="margin: 0; border-left-color: var(--accent-red); background: white;">
+                        <strong>Thực tế nghiên cứu</strong>
+                        <p style="margin-top: 10px;">Thất bại do thiếu <strong>Kỹ năng quản trị</strong> (Management Skills) và sự chậm trễ trong việc thay đổi tư duy kinh doanh.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.1 Thực trạng áp dụng TMĐT</h2>
+            <div class="anim flex-center">
+                <div class="grid-2" style="gap: 40px; width: 100%;">
+                    <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card); text-align: center;">
+                        <h1 style="color: var(--accent-orange); font-size: 80px; margin: 0;">82%</h1>
+                        <p style="font-size: 24px; color: var(--text-secondary); margin-top: 10px;">Website ở mức sơ khai<br>(Publish/Interact)</p>
+                    </div>
+                    <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-card); text-align: center;">
+                        <h1 style="color: var(--accent-red); font-size: 80px; margin: 0;">16%</h1>
+                        <p style="font-size: 24px; color: var(--text-secondary); margin-top: 10px;">Có khả năng giao dịch<br>(Transact)</p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-top: 40px; text-align: center;">
+                    "Nghịch lý: Nhận thức rất cao về tầm quan trọng, nhưng hành động đầu tư lại rất thấp."
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.2 Đóng góp về Lý luận (Theoretical)</h2>
+            <div class="anim">
+                <h1>Mở rộng Lý thuyết TMĐT</h1>
+                <p>Các mô hình phương Tây (như "Stages of Growth") thường giả định rằng thẻ tín dụng và niềm tin luôn có sẵn.</p>
+                
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Bối cảnh hóa</strong>
+                        <p style="margin-top: 10px;">Luận án đã điều chỉnh mô hình để phù hợp với <strong>"Nền kinh tế dựa trên tiền mặt"</strong> (Cash-based Economy).</p>
+                    </div>
+                    <div class="member-card" style="background: white; text-align: left;">
+                        <strong style="font-size: 24px; color: var(--accent-purple);">Rào cản phi kỹ thuật</strong>
+                        <p style="margin-top: 10px;">Khẳng định vai trò của Văn hóa và Chính trị trong việc kìm hãm công nghệ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.3 Đóng góp về Thực tiễn (Practical)</h2>
+            <div class="anim">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <h1>Cẩm nang cho Doanh nghiệp</h1>
+                    <div style="font-size: 80px;">📘</div>
+                </div>
+                <p>Luận án cung cấp bộ công cụ cụ thể:</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="text-align: center; padding: 30px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">✅</div>
+                        <strong>Checklist</strong>
+                        <p>Danh sách kiểm tra lỗi Usability để tự đánh giá website.</p>
+                    </div>
+                    <div style="text-align: center; padding: 30px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">🛣️</div>
+                        <strong>Roadmap</strong>
+                        <p>Lộ trình 3 giai đoạn chuyển đổi số an toàn.</p>
+                    </div>
+                    <div style="text-align: center; padding: 30px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 20px;">💡</div>
+                        <strong>Strategy</strong>
+                        <p>Các chiến lược "lách" rào cản thanh toán (Offshore/3rd Party).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.4 Hạn chế của Nghiên cứu</h2>
+            <div class="anim">
+                <p>Mọi công trình khoa học đều có giới hạn:</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="font-size: 24px;">1. Phạm vi Địa lý</strong>
+                        <p style="margin-top: 10px;">Chỉ tập trung vào 4 nước nói tiếng Anh (Anglophone). Chưa bao gồm các nước nói tiếng Pháp (Francophone) ở Tây Phi.</p>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="font-size: 24px;">2. Tính thời điểm</strong>
+                        <p style="margin-top: 10px;">Dữ liệu là một lát cắt thời gian (Snapshot). TMĐT thay đổi rất nhanh, công nghệ hôm nay có thể lỗi thời vào ngày mai.</p>
+                    </div>
+                </div>
+                <div class="info-box" style="margin-top: 20px; background: white;">
+                    <strong style="font-size: 24px;">3. Đối tượng</strong>
+                    <p style="margin-top: 10px;">Tập trung vào B2C (Doanh nghiệp - Khách hàng), chưa đi sâu vào B2B.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.5 Hướng nghiên cứu tương lai: Mở rộng</h2>
+            <div class="anim grid-2">
+                <div>
+                    <h1>So sánh Khu vực</h1>
+                    <p>Cần thực hiện các nghiên cứu tương tự tại các khu vực khác để kiểm chứng mô hình:</p>
+                    <ul style="margin-top: 30px;">
+                        <li><strong>Tây Phi:</strong> Nigeria, Ghana (Thị trường năng động).</li>
+                        <li><strong>Bắc Phi:</strong> Ai Cập, Morocco (Gần gũi Châu Âu).</li>
+                    </ul>
+                </div>
+                <div style="display: flex; justify-content: center;">
+                    <div style="width: 300px; height: 300px; border-radius: 50%; background: #f0f8ff; display: flex; align-items: center; justify-content: center; font-size: 100px;">🌍</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.5 Hướng nghiên cứu tương lai: Di động</h2>
+            <div class="anim">
+                <h1 style="color: var(--accent-purple);">Cuộc cách mạng m-Commerce</h1>
+                <div class="info-box" style="border-left-color: var(--accent-purple); font-size: 32px; background: #fbfbfd;">
+                    "Châu Phi có thể bỏ qua kỷ nguyên PC để nhảy thẳng sang Mobile."
+                </div>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div>
+                        <strong style="font-size: 24px;">Bối cảnh</strong>
+                        <p>Tỷ lệ sở hữu điện thoại di động cao gấp nhiều lần máy tính.</p>
+                    </div>
+                    <div>
+                        <strong style="font-size: 24px;">Tiềm năng</strong>
+                        <p>Sự trỗi dậy của thanh toán qua mạng di động (M-Pesa) sẽ giải quyết bài toán thanh toán nan giải.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.5 Hướng nghiên cứu tương lai: Web 2.0</h2>
+            <div class="anim">
+                <h1>Mạng xã hội & UGC</h1>
+                <p>User Generated Content (Nội dung do người dùng tạo) đang thay đổi cuộc chơi.</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 10px;">🦉</div>
+                        <strong>TripAdvisor</strong>
+                        <p>Lời đánh giá của khách hàng quyền lực hơn lời quảng cáo.</p>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 10px;">👍</div>
+                        <strong>Social Media</strong>
+                        <p>Facebook/Twitter như kênh CSKH mới.</p>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 16px;">
+                        <div style="font-size: 50px; margin-bottom: 10px;">❓</div>
+                        <strong>Câu hỏi mới</strong>
+                        <p>Doanh nghiệp Châu Phi quản trị danh tiếng online như thế nào?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.5 Hướng nghiên cứu tương lai: Theo chiều dọc</h2>
+            <div class="anim">
+                <h1>Longitudinal Studies</h1>
+                <p>Thay vì chỉ chụp một bức ảnh tĩnh (Snapshot), cần quay một bộ phim:</p>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="font-size: 24px;">Re-visit</strong>
+                        <p style="margin-top: 10px;">Quay lại khảo sát nhóm mẫu 554 website sau 2-3 năm để đo lường sự thay đổi.</p>
+                    </div>
+                    <div class="info-box" style="margin: 0; background: white;">
+                        <strong style="font-size: 24px;">Tỷ lệ sống sót</strong>
+                        <p style="margin-top: 10px;">Bao nhiêu doanh nghiệp đã thất bại (dot-com failures) và tại sao?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.6 Kiến nghị vĩ mô: Vai trò Chính phủ</h2>
+            <div class="anim">
+                <p>Sự thành công của doanh nghiệp không thể tách rời hệ sinh thái quốc gia.</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div class="member-card" style="background: white;">
+                        <strong style="font-size: 24px; color: var(--accent-blue);">Giáo dục</strong>
+                        <p style="margin-top: 10px;">Đưa TMĐT vào chương trình giảng dạy du lịch quốc gia.</p>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <strong style="font-size: 24px; color: var(--accent-orange);">Pháp lý</strong>
+                        <p style="margin-top: 10px;">Hoàn thiện khung pháp lý về bảo vệ người tiêu dùng số.</p>
+                    </div>
+                    <div class="member-card" style="background: white;">
+                        <strong style="font-size: 24px; color: var(--accent-green);">Cổng thông tin</strong>
+                        <p style="margin-top: 10px;">Đầu tư vào National Portal chất lượng cao để dẫn dắt thị trường.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.7 Kết luận Chung</h2>
+            <div class="anim flex-center">
+                <h1 style="font-size: 100px; line-height: 1.1;">"Tiềm năng là Vô hạn"</h1>
+                <p style="text-align: center; max-width: 900px; margin-top: 30px; font-size: 32px; color: var(--text-secondary);">
+                    Mặc dù còn nhiều khó khăn, ngành du lịch Châu Phi đang đứng trước ngưỡng cửa của sự chuyển mình vĩ đại.
+                </p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>11.7 Thông điệp cuối cùng</h2>
+            <div class="anim flex-center">
+                <div style="background: white; padding: 60px; border-radius: 30px; box-shadow: var(--shadow-card); text-align: center; border: 2px solid var(--accent-blue);">
+                    <p style="font-size: 28px; line-height: 1.6;">
+                        "Với sự hỗ trợ đúng đắn từ chính phủ, sự thay đổi tư duy của người lãnh đạo và việc áp dụng các hướng dẫn thực hành tốt nhất..."
+                    </p>
+                    <h1 style="margin-top: 30px; color: var(--accent-blue);">Châu Phi hoàn toàn có thể cạnh tranh bình đẳng trên trường quốc tế.</h1>
+                </div>
+            </div>
+        </div>
+<div class="slide">
+            <div class="decoration blob-1" style="top: auto; bottom: -100px; right: -100px; background: #e8f2ff;"></div>
+            <div class="decoration blob-2" style="top: -50px; left: -50px; background: #fff0f5;"></div>
+            
+            <div class="anim flex-center" style="z-index: 10;">
+                <p style="font-size: 24px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent-blue); margin-bottom: 20px;">KẾT THÚC BÀI THUYẾT TRÌNH</p>
+                <h1 style="font-size: 120px; color: var(--text-primary); margin-bottom: 30px; line-height: 1;">XIN CẢM ƠN</h1>
+                <p style="font-size: 32px; color: var(--text-secondary); margin-bottom: 80px;">Cảm ơn thầy cô và các bạn đã lắng nghe.</p>
+
+                <div style="display: flex; gap: 60px; justify-content: center; flex-wrap: wrap;">
+                    <div style="text-align: center;">
+                        <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: var(--shadow-card); color: #333;">Q</div>
+                        <p style="font-size: 20px; font-weight: 600;">Hoàng Quân</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: var(--shadow-card); color: #333;">T</div>
+                        <p style="font-size: 20px; font-weight: 600;">Hữu Trọng</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: var(--shadow-card); color: var(--accent-purple);">N</div>
+                        <p style="font-size: 20px; font-weight: 600;">Yến Nhi</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: var(--shadow-card); color: var(--accent-orange);">Q</div>
+                        <p style="font-size: 20px; font-weight: 600;">Thục Quyên</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 60px; font-size: 16px; color: #ccc;">Nhóm 4 © 2024</div>
+            </div>
+        </div>
+
+    </div> <script>
+        // Cập nhật tổng số slide
+        totalEl.textContent = slides.length;
+
+        function update() {
+            slides.forEach((s, i) => {
+                s.classList.remove('active');
+                if(i === index) s.classList.add('active');
+            });
+            currEl.textContent = index + 1;
+        }
+
+        // Điều khiển bằng bàn phím
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                if(index < slides.length - 1) index++;
+            }
+            if(e.key === 'ArrowLeft') {
+                if(index > 0) index--;
+            }
+            update();
+        });
+
+        // Điều khiển bằng click chuột (chia đôi màn hình)
+        document.addEventListener('click', (e) => {
+            // Nếu click vào vùng điều khiển thì không chuyển trang
+            if (e.target.closest('.controls')) return;
+
+            if(e.clientX > window.innerWidth / 2) {
+                if(index < slides.length - 1) index++;
+            } else {
+                if(index > 0) index--;
+            }
+            update();
+        });
+
+        // Fullscreen functionality
+        const btnFullscreen = document.getElementById('btnFullscreen');
+        function toggleFullscreen() {
+            document.body.classList.toggle('fullscreen-active');
+        }
+
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        // Phím F để toggle fullscreen
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        // Tự động focus để bắt sự kiện phím ngay khi mở
+        window.focus();
+    </script>
+</body>
+</html>
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const currEl = document.getElementById('curr');
+        const totalEl = document.getElementById('total');
+        let index = 0;
+
+        totalEl.textContent = slides.length;
+
+        function update() {
+            slides.forEach((s, i) => {
+                s.classList.remove('active');
+                if(i === index) s.classList.add('active');
+            });
+            currEl.textContent = index + 1;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' || e.key === ' ') {
+                if(index < slides.length - 1) index++;
+            }
+            if(e.key === 'ArrowLeft') {
+                if(index > 0) index--;
+            }
+            update();
+        });
+
+        document.addEventListener('click', (e) => {
+            if(e.clientX > window.innerWidth / 2) {
+                if(index < slides.length - 1) index++;
+            } else {
+                if(index > 0) index--;
+            }
+            update();
+        });
+    </script>
+</body>
+</html>
